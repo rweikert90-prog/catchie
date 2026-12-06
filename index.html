@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catchie</title>
+<meta name="theme-color" content="#0B1215">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Catchie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: präzise, ruhig, technisch – Night Session am Wasser
+   IDEA: verhält sich wie ein Echolot-Display: dunkles Wasser, leuchtende Messwerte
+   PICTURE: das App-Gerüst selbst, Fisch-Silhouetten als Linien-Icons, Beißindex-Ring
+   COLOUR+TYPE: Seewasser-Schwarz, Signal-Limette, Köder-Orange, Daten-Blau; Space Grotesk für Zahlen, Inter für Text
+   LAYOUT: Handy-Spalte max. 440px, Kopf oben, Tab-Leiste unten mit großem Fang-Button */
+:root{color-scheme:dark;--bg:#0B1215;--sf:#141E22;--sf2:#1A262B;--ln:#22313A;--tx:#F2F5F4;--mu:#8FA3A8;--ac:#C6FF3D;--or:#FF7A1A;--bl:#3FB8FF;
+--hecht:#4ADE80;--zander:#FACC15;--barsch:#FB923C;--rapfen:#93C5FD;--waller:#A78BFA;--sonst:#94A3B8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#070C0E;color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:12px}
+.muted{color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px var(--ln)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(11,18,21,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:9px;font:700 22px/1 "Space Grotesk";letter-spacing:-.01em}
+.logo small{display:block;font:500 11px/1.2 Inter;color:var(--mu);letter-spacing:0}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--sf2);border:1px solid var(--ln);display:grid;place-items:center}
+main{flex:1;padding:18px 18px 120px}
+.view{display:none}.view.on{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 18px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.sample{font-size:12px;color:var(--mu);margin:14px 0 0}
+</style>
+
+<div class="app">
+<header class="top">
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#C6FF3D"/><path d="M8 15c3-4.5 9-4.5 12 0-3 4.5-9 4.5-12 0Zm12 0 4-3v6Z" fill="#0B1215"/><circle cx="11.5" cy="14" r="1.2" fill="#C6FF3D"/></svg>
+    <div>Catchie<small>das digitale Fangbuch</small></div>
+  </div>
+  <button class="ava" id="profBtn" aria-label="Profil-Menü öffnen">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2F5F4" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+  </button>
+</header>
+
+<main>
+
+<!-- FÄNGE -->
+<style>
+.session{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;min-height:64px}
+.session .dot{width:14px;height:14px;border-radius:50%;background:var(--mu);flex:none}
+.session.live{border-color:var(--ac)}.session.live .dot{background:var(--ac);box-shadow:0 0 0 6px rgba(198,255,61,.15);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(198,255,61,0)}}
+.session b{display:block;font-size:17px}.session span{font-size:13px;color:var(--mu)}
+.session .time{margin-left:auto;font:600 20px "Space Grotesk";color:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.stat .num{font-size:26px;font-weight:700;line-height:1}.stat span{font-size:12px;color:var(--mu)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-size:14px;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--ac);color:#0B1215;border-color:var(--ac);font-weight:600}
+.day{font-size:13px;color:var(--mu);margin:16px 0 8px}
+.catch{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.catch .ico{width:64px;height:48px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--sf2);overflow:hidden;position:relative}
+.catch .ico img{width:100%;height:100%;object-fit:cover}
+.catch .ico .badge{position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--sf)}
+.catch .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.yr{display:flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.yr button{width:40px;height:40px;border-radius:9px;font-size:22px;color:var(--tx)}.yr button:disabled{color:var(--ln);cursor:default}
+.yr b{font-size:17px;min-width:48px;text-align:center}
+.sbox{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px}
+.sbox h3{margin:0 0 12px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}.sbox h3 span{font:400 13px Inter;color:var(--mu)}
+.brow{display:grid;grid-template-columns:132px minmax(0,1fr) 36px;gap:10px;align-items:center;min-height:30px;font-size:14px}
+.brow .tr{height:12px;border-radius:6px;background:var(--sf2);overflow:hidden}.brow .tr i{display:block;height:100%;border-radius:6px}
+.brow .v{text-align:right;font:600 15px "Space Grotesk";white-space:nowrap}
+.brow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px}
+.months div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--mu)}
+.months i{display:block;background:var(--bl);border-radius:4px 4px 2px 2px;margin-bottom:4px;min-height:2px}
+.months i.z{background:var(--ln)}
+.rec{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--ln)}.rec:last-child{border:0}
+.rec .ico{width:56px;height:30px;flex:none}.rec .ico svg{width:100%;height:100%}
+.rec b{display:block;font-size:15px}.rec span{font-size:12px;color:var(--mu)}
+.rec .v{margin-left:auto;text-align:right;font:700 20px "Space Grotesk";white-space:nowrap}.rec .v small{display:block;font:400 12px Inter;color:var(--mu)}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp .stat .num{font-size:22px}.kp .stat em{font-style:normal;font-size:12px}
+.up{color:var(--ac)}.dn{color:var(--or)}
+.emptyc{text-align:center;padding:34px 16px}.emptyc b{display:block;font:600 20px "Space Grotesk";margin:10px 0 4px}.emptyc p{margin:0;color:var(--mu);font-size:14px}
+.catch .len{margin-left:auto;text-align:right;font:700 22px/1 "Space Grotesk";white-space:nowrap}
+.catch .len small{display:block;font:500 12px Inter;color:var(--mu);margin-top:4px}
+.catch b{font-size:16px}.catch .meta{font-size:13px;color:var(--mu)}
+.new{animation:pop .5s ease}@keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.02)}}
+</style>
+<section class="view" id="v-faenge">
+  <h2>Fänge</h2><p class="sub">Dein Fangbuch und deine Statistik</p>
+  <button class="session" id="sessBtn"><i class="dot"></i><div><b id="sessT">Ich bin am Wasser</b><span id="sessS">Angeltag starten – zählt auch ohne Fang</span></div><span class="time num" id="sessTime"></span></button>
+  <div class="bar2">
+    <div class="seg" id="modeSeg"><button data-v="list" class="on">Fangbuch</button><button data-v="stats">Statistik</button></div>
+    <div class="yr"><button id="yPrev" aria-label="Vorheriges Jahr">‹</button><b class="num" id="yLbl">2026</b><button id="yNext" aria-label="Nächstes Jahr">›</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num" id="stN">0</div><span id="stNl">Fänge 2026</span></div>
+    <div class="stat"><div class="num" id="stR">–</div><span id="stRl">Größter Fisch</span></div>
+    <div class="stat"><div class="num" id="stH">0<small style="font-size:14px"> h</small></div><span>am Wasser</span></div>
+  </div>
+  <div class="chips" id="filt"></div>
+  <div id="list"></div>
+  <div id="statsView" hidden></div>
+  <p class="sample" id="store">Deine Fänge werden auf diesem Gerät gespeichert. Standort und Wetter kommen in Schritt 3 und 4 dazu.</p>
+</section>
+
+<!-- PROGNOSE -->
+<style>
+.locs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.note2{display:none;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.35);color:#FFC59E;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}.note2.on{display:block}
+.note2 button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--or);color:#1A0E05;font-weight:600}
+.gauge{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .val b{font:700 44px/1 "Space Grotesk";color:var(--ac)}.ring .val span{display:block;font-size:13px;color:var(--mu)}
+.word{font:700 26px/1.1 "Space Grotesk"}.why{font-size:14px;color:var(--mu);margin:6px 0 0}
+.hours{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:96px;margin:14px 0 6px}
+.hours i{display:block;border-radius:4px 4px 2px 2px;background:#2A3B44;min-height:3px}
+.hours i.top{background:var(--ac)}.hours i.now{outline:2px solid var(--tx);outline-offset:1px}
+.hlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
+.best{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.best span{padding:6px 12px;border-radius:999px;background:rgba(198,255,61,.12);color:var(--ac);font:600 14px "Space Grotesk"}
+.wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.wx .stat .num{font-size:22px;white-space:nowrap}
+.press{height:130px;position:relative;margin-top:8px}.press svg{position:absolute;inset:0;width:100%;height:100%}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 4px}.ttl h3{margin:0;font-size:17px}.ttl span{font-size:13px;color:var(--mu)}
+.days .d{display:grid;grid-template-columns:62px minmax(0,1fr) 70px 46px;gap:8px;align-items:center;min-height:46px;border-bottom:1px solid var(--ln);font-size:14px}.days .d:last-child{border:0}
+.days .d b{font-weight:600}.days .t{white-space:nowrap;text-align:right}.days .pi{text-align:right;font:700 16px "Space Grotesk"}
+.days .tr{height:8px;border-radius:4px;background:var(--sf2);overflow:hidden}.days .tr i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.astro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.astro .stat .num{font-size:19px}
+</style>
+<section class="view" id="v-prognose">
+  <h2>Prognose</h2><p class="sub" id="pSub">Beißindex und Wetter</p>
+  <div class="locs" id="locs"></div>
+  <div class="note2" id="wxNote"></div>
+  <div class="card gauge">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#22313A" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#C6FF3D" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 327"/></svg>
+      <div class="val"><div><b class="num" id="giV">–</b><span>von 100</span></div></div></div>
+    <div><div class="word" id="giW">Lädt …</div><p class="why" id="giWhy">Beißindex für jetzt</p></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="ttl"><h3>Beste Zeiten</h3><div class="seg" id="daySeg"><button data-v="0" class="on">Heute</button><button data-v="1">Morgen</button></div></div>
+    <div class="hours" id="hours"></div>
+    <div class="hlab"><span>6</span><span>10</span><span>14</span><span>18</span><span>21 Uhr</span></div>
+    <div class="best" id="best"></div>
+  </div>
+  <div class="wx">
+    <div class="stat"><div class="num" id="wT">–</div><span>Luft</span></div>
+    <div class="stat"><div class="num" id="wP">–</div><span id="wPl">hPa</span></div>
+    <div class="stat"><div class="num" id="wW">–</div><span id="wWl">km/h</span></div>
+  </div>
+  <div class="card">
+    <div class="ttl"><h3>Luftdruck</h3><span>−24 h bis +48 h</span></div>
+    <div class="press"><svg id="press"></svg></div>
+  </div>
+  <div class="card days" style="margin-top:12px"><div class="ttl" style="margin-bottom:6px"><h3>7 Tage</h3><span>bester Index je Tag</span></div><div id="days"></div></div>
+  <div class="astro" style="margin-top:12px" id="astro"></div>
+  <p class="sample" id="pSrc">Wetterdaten: Open-Meteo.com · Beißindex: eigene Berechnung aus Luftdruck-Trend, Mondphasen, Dämmerung, Bewölkung und Wind – eine Orientierung, keine Garantie.</p>
+</section>
+
+<!-- PLÄTZE -->
+<style>
+.mapw{position:relative;height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:#0E1A1F}
+#map{position:absolute;inset:0;z-index:1}
+.leaflet-container{background:#0E1A1F;font:13px Inter,sans-serif}
+.mapw .lyr{position:absolute;top:10px;right:10px;z-index:500}
+.mapw .lyr .seg{background:rgba(11,18,21,.9)}
+.mapw .fb{position:absolute;left:10px;right:10px;top:58px;display:none;padding:12px 14px;color:var(--mu);font-size:13px;z-index:600;background:rgba(11,18,21,.94);border:1px solid var(--ln);border-radius:12px}
+.mapw .fb.on{display:block}
+.mapw .hint{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(11,18,21,.88);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mu)}
+.pinI{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ac);border:3px solid #0B1215;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.dotI{width:14px;height:14px;border-radius:50%;border:2px solid #0B1215}
+.meI{width:18px;height:18px;border-radius:50%;background:var(--bl);border:3px solid #fff;box-shadow:0 0 0 6px rgba(63,184,255,.25)}
+.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.pbtns button{min-height:52px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);font-weight:600;font-size:15px}
+.pbtns .pri{background:var(--ac);color:#0B1215;border-color:var(--ac)}
+.spot{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--ln)}
+.spot .pin{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ac)}
+.spot b{display:block}.spot span{font-size:13px;color:var(--mu)}
+.spot .n{margin-left:auto;font:600 18px "Space Grotesk";white-space:nowrap}
+.fld{display:block;margin:12px 0 0}.fld span{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
+.fld input,.fld textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:16px Inter;padding:10px 12px}
+.minimap{height:180px;border-radius:14px;overflow:hidden;border:1px solid var(--ln);margin-top:12px;position:relative;background:#0E1A1F}
+.minimap>div{position:absolute;inset:0}
+.wbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.wbox .stat .num{font-size:17px;white-space:nowrap}
+.navl{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln);color:var(--tx);text-decoration:none;font-weight:600;margin-top:12px}
+</style>
+<section class="view" id="v-plaetze">
+  <h2>Plätze</h2><p class="sub">Deine Spots und Fänge – immer privat</p>
+  <div class="mapw">
+    <div id="map" aria-label="Karte"></div>
+    <div class="lyr"><div class="seg" id="lyrSeg"><button data-v="map" class="on">Karte</button><button data-v="sat">Satellit</button></div></div>
+    <div class="fb" id="mapFb"><div><b style="display:block;color:var(--tx);font-size:16px;margin-bottom:6px">Karte in der Vorschau nicht verfügbar</b>Diese Vorschau darf keine Kartenbilder aus dem Internet laden. Auf der veröffentlichten App-Adresse erscheint hier die OpenStreetMap-Karte. Plätze anlegen funktioniert trotzdem.</div></div>
+    <span class="hint" id="mapHint">Lange auf die Karte drücken = Platz anlegen</span>
+  </div>
+  <div class="pbtns"><button class="pri" id="spHere">Hier speichern</button><button id="spCenter">Kartenmitte speichern</button></div>
+  <div id="spots"></div>
+  <p class="sample">Fänge im Umkreis von 500 m werden einem Platz automatisch zugeordnet. Kartendaten © OpenStreetMap-Mitwirkende.</p>
+</section>
+
+<!-- FREUNDE -->
+<style>
+.empty{text-align:center;padding:40px 10px}
+.empty h3{font-size:24px;margin:18px 0 6px}.empty p{color:var(--mu);margin:0 auto;max-width:300px}
+.soon{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:999px;background:rgba(198,255,61,.12);color:var(--ac);font-size:13px;font-weight:600}
+</style>
+<section class="view" id="v-freunde">
+  <h2>Freunde</h2><p class="sub">Sehen, was deine Leute fangen</p>
+  <div class="card empty">
+    <svg width="180" height="110" viewBox="0 0 180 110" aria-hidden="true">
+      <circle cx="62" cy="40" r="20" fill="none" stroke="#8FA3A8" stroke-width="2.5"/><path d="M28 104c4-22 18-34 34-34s30 12 34 34" fill="none" stroke="#8FA3A8" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="120" cy="44" r="17" fill="none" stroke="#C6FF3D" stroke-width="2.5"/><path d="M92 104c4-18 15-28 28-28s24 10 28 28" fill="none" stroke="#C6FF3D" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <h3>Kommt bald</h3>
+    <p>Freunde einladen, Fänge im Feed sehen und Petri Heil geben. Deine Spots bleiben dabei privat.</p>
+    <span class="soon">Phase B · mit Login</span>
+  </div>
+</section>
+
+</main>
+
+<!-- TAB-LEISTE -->
+<style>
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:rgba(11,18,21,.96);backdrop-filter:blur(10px);border-top:1px solid var(--ln)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;font-size:12px;color:var(--mu)}
+.tab svg{stroke:currentColor}.tab.on{color:var(--ac)}
+.fab{justify-self:center;width:66px;height:66px;margin-top:-30px;border-radius:50%;background:var(--ac);color:#0B1215;display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(198,255,61,.25),0 0 0 6px var(--bg);font:700 12px Inter}
+.fab svg{stroke:#0B1215}
+</style>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <button class="tab" data-v="faenge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 10-5 14 0-4 5-11 5-14 0Zm14 0 4-3v6Z"/><circle cx="8" cy="11" r=".6" fill="currentColor"/></svg>Fänge</button>
+  <button class="tab" data-v="prognose"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/></svg>Prognose</button>
+  <button class="fab" id="fab" aria-label="Fang eintragen"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tab" data-v="plaetze"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Plätze</button>
+  <button class="tab" data-v="freunde"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.6c2.6 0 4.6 1.8 5.5 4.9"/></svg>Freunde</button>
+</nav>
+
+<!-- SHEETS -->
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:440px;z-index:9;background:var(--sf);border:1px solid var(--ln);border-bottom:0;border-radius:24px 24px 0 0;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow-y:auto}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 14px}
+.sheet h3{font-size:22px;margin:0 0 4px}
+.fish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.ft{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 10px;min-height:96px;border-radius:16px;background:var(--sf2);border:2px solid transparent;font-size:14px;font-weight:500;color:var(--mu);transition:border-color .15s,background .15s}
+.ft svg{width:100%;max-width:84px;height:42px}
+.ft.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--sf2));color:var(--tx)}
+.ft.on path,.ft.on circle{stroke:var(--c)}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-weight:600}
+.lbl span{font-weight:400;font-size:13px;color:var(--mu)}
+.sizebox{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:14px;align-items:center;background:var(--sf2);border-radius:16px;padding:12px 14px}
+.bigv{font:700 52px/1 "Space Grotesk";color:var(--ac)}.bigv small{font-size:20px;color:var(--mu);margin-left:4px}
+.bigv.off{color:var(--mu);font-size:30px}
+.wheel{position:relative;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
+  -webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:40px;display:grid;place-items:center;scroll-snap-align:center;font:600 22px "Space Grotesk";color:var(--mu)}
+.wheel div.pad{scroll-snap-align:none}
+.wheel div.sel{color:var(--tx);font-size:26px}
+.wwrap{position:relative}.wwrap::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);border-radius:6px;pointer-events:none;opacity:.6}
+.wwrap .u{position:absolute;right:8px;top:89px;font-size:13px;color:var(--mu);pointer-events:none}
+.mini{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);font-size:14px;color:var(--mu)}
+.mini button.on{border-color:var(--ac);color:var(--ac)}
+.wgt{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.wgt.on{display:grid}
+.wgt .wwrap{background:var(--sf2);border-radius:14px}
+.lures{display:flex;flex-wrap:wrap;gap:8px}
+.lure{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf2);font-size:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lure.on{background:var(--ac);border-color:var(--ac);color:#0B1215;font-weight:600}
+.lure.own{border-style:dashed}.lure.on.own{border-style:solid}
+.lure.addl{color:var(--ac);border-color:rgba(198,255,61,.4)}
+.ledit{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}.ledit.on{display:flex}
+.ledit input,.note{flex:1 1 180px;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:16px Inter;padding:0 12px}
+.note{width:100%;min-height:80px;padding:10px 12px;resize:vertical}
+.ledit button{min-height:46px;padding:0 16px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln)}
+.ledit button.pri{background:var(--ac);color:#0B1215;border-color:var(--ac);font-weight:600}
+.photos{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.photos .ph1{position:relative;flex:none;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--sf2)}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1}
+.photos label{flex:none;width:84px;height:84px;border-radius:12px;border:1px dashed var(--ln);display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mu);cursor:pointer}
+.photos label svg{display:block;margin:0 auto 4px}
+.more{margin-top:16px;border-top:1px solid var(--ln)}
+.more summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}
+.more summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mu)}.more[open] summary::after{content:"–"}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:10px}
+.seg{display:flex;background:var(--sf2);border-radius:12px;padding:3px}
+.seg button{min-height:40px;padding:0 14px;border-radius:9px;font-size:14px;color:var(--mu)}
+.seg button.on{background:var(--ln);color:var(--tx)}
+.foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--sf);padding:10px 0 4px;margin-top:8px}
+.save{width:100%;min-height:58px;border-radius:16px;background:var(--ac);color:#0B1215;font-weight:700;font-size:17px;transition:opacity .2s}
+.save:disabled{opacity:.35;cursor:default}
+.menu button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border-bottom:1px solid var(--ln);text-align:left;font-size:16px}
+.menu button span{margin-left:auto;color:var(--mu);font-size:13px}
+.menu i{width:36px;height:36px;border-radius:10px;background:var(--sf2);display:grid;place-items:center;font-style:normal}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);z-index:10;background:var(--tx);color:#0B1215;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.done{position:fixed;inset:0;z-index:11;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.done.on{opacity:1}
+.done div{width:120px;height:120px;border-radius:50%;background:var(--ac);display:grid;place-items:center;animation:pop .45s ease}
+</style>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="catchSheet" role="dialog" aria-label="Fang eintragen">
+  <div class="grab"></div>
+  <h3 id="cTitle">Was hast du gefangen?</h3><p class="sub" style="margin:0">Umriss antippen</p>
+  <div class="fish" id="fishGrid"></div>
+
+  <div class="lbl">Größe <span>scrollen wie beim Wecker</span></div>
+  <div class="sizebox">
+    <div><div class="bigv num" id="lenV">60<small>cm</small></div>
+      <div class="mini"><button id="noLen">Ohne Maß</button><button id="wgtBtn">+ Gewicht</button></div></div>
+    <div class="wwrap"><div class="wheel" id="wLen" aria-label="Länge in Zentimetern"></div><span class="u">cm</span></div>
+  </div>
+  <div class="wgt" id="wgtBox">
+    <div class="wwrap"><div class="wheel" id="wKg" aria-label="Kilogramm"></div><span class="u">kg</span></div>
+    <div class="wwrap"><div class="wheel" id="wG" aria-label="Gramm"></div><span class="u">g</span></div>
+  </div>
+
+  <div class="lbl">Köder <span>mehrere möglich</span></div>
+  <div class="lures" id="lures"></div>
+  <div class="ledit" id="ledit"><input id="lName" maxlength="40" placeholder="z. B. Keitech 4,8&quot; Motoroil" aria-label="Name des Köders"><button class="pri" id="lOk">Hinzufügen</button><button id="lHide" hidden>Ausblenden</button><button id="lX">Abbrechen</button></div>
+
+  <div class="lbl">Fotos <span id="phCount">bis zu 5</span></div>
+  <div class="photos" id="photos"></div>
+  <input type="file" id="phIn" accept="image/*" multiple hidden>
+
+  <details class="more"><summary>Mehr</summary>
+    <div class="row"><span>Zurückgesetzt</span><div class="seg" id="relSeg"><button data-v="1" class="on">Ja</button><button data-v="0">Nein</button></div></div>
+    <div class="row"><span>Sichtbar für</span><div class="seg" id="visSeg"><button data-v="private" class="on">Nur mich</button><button data-v="friends">Freunde</button></div></div>
+    <textarea class="note" id="note" placeholder="Notiz (optional)" aria-label="Notiz"></textarea>
+  </details>
+  <div class="foot"><button class="save" id="saveBtn" disabled>Fang speichern</button></div>
+</div>
+
+<style>
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -18px 14px;padding:0 18px;scrollbar-width:none}
+.gal img{flex:none;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;scroll-snap-align:center}
+.dhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.dhead .ico{width:80px;height:48px;display:grid;place-items:center;background:var(--sf2);border-radius:12px;flex:none}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dgrid .stat .num{font-size:20px}
+.dnote{background:var(--sf2);border-radius:12px;padding:12px;margin-top:10px;font-size:15px;white-space:pre-wrap}
+.dact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.dact button{min-height:52px;border-radius:14px;border:1px solid var(--ln);font-weight:600}
+.dact .del{color:#FF8A80}
+.confirm{display:none;background:#2A1A1A;border:1px solid #5A2A2A;border-radius:14px;padding:12px;margin-top:10px}.confirm.on{display:block}
+.confirm div{display:flex;gap:8px;margin-top:10px}.confirm button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--ln)}
+.confirm .yes{background:#FF8A80;color:#2A0E0E;border-color:#FF8A80;font-weight:700}
+</style>
+<div class="sheet" id="detSheet" role="dialog" aria-label="Fang-Details">
+  <div class="grab"></div>
+  <div id="detBody"></div>
+  <div class="dact"><button id="dEdit">Bearbeiten</button><button class="del" id="dDel">Löschen</button></div>
+  <div class="confirm" id="dConf">Diesen Fang endgültig löschen? Das lässt sich nicht rückgängig machen.<div><button id="dNo">Behalten</button><button class="yes" id="dYes">Löschen</button></div></div>
+</div>
+<div class="sheet menu" id="profSheet" role="dialog" aria-label="Profil-Menü">
+  <div class="grab"></div>
+  <h3 style="margin-bottom:8px">Profil</h3>
+  <button data-soon="Profil kommt mit dem Login in Phase B"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i>Mein Profil<span>Phase B</span></button>
+  <button data-soon="Schonzeiten und Mindestmaße kommen in Schritt 5"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Schonzeiten und Mindestmaße<span>Schritt 5</span></button>
+  <button data-soon="Minispiele kommen in Schritt 6"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4M16 11.5h.01M18 13.5h.01"/></svg></i>Minispiele<span>Schritt 6</span></button>
+  <button data-soon="Einstellungen kommen später"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i>Einstellungen<span>später</span></button>
+</div>
+<div class="sheet" id="spotSheet" role="dialog" aria-label="Platz speichern">
+  <div class="grab"></div>
+  <h3 id="spTitle">Platz speichern</h3><p class="sub" style="margin:0" id="spCoord"></p>
+  <label class="fld"><span>Name</span><input id="spN" maxlength="50" placeholder="z. B. Steinpackung Altrhein"></label>
+  <label class="fld"><span>Gewässer (optional)</span><input id="spW" maxlength="50" placeholder="z. B. Rhein"></label>
+  <label class="fld"><span>Notiz, z. B. Gastkarte oder Regeln (optional)</span><textarea id="spNote" rows="3"></textarea></label>
+  <div class="foot"><button class="save" id="spSave">Platz speichern</button></div>
+</div>
+<div class="sheet" id="spotDet" role="dialog" aria-label="Platz-Details">
+  <div class="grab"></div>
+  <div id="sdBody"></div>
+  <a class="navl" id="sdNav" target="_blank" rel="noopener">Hinnavigieren (Google Maps)</a>
+  <div class="dact"><button id="sdEdit">Bearbeiten</button><button class="del" id="sdDel">Löschen</button></div>
+  <div class="confirm" id="sdConf">Diesen Platz löschen? Deine Fänge bleiben erhalten.<div><button id="sdNo">Behalten</button><button class="yes" id="sdYes">Löschen</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="done" id="done"><div><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#0B1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Fisch-Silhouetten als Linien-Icons (viewBox 0 0 80 40)
+const F={
+ hecht:{n:'Hecht',d:'M2 20 14 17C24 14 40 14 52 15c6 1 11 2 15 4 3-5 7-7 10-6-2 4-2 10 0 14-3 1-7-1-10-6-4 2-9 3-15 4-12 1-28 1-38-2L2 21Z M2 20.5h10 M52 15l4-5 6 6 M52 25l4 5 6-6',e:[13,18.5],s:[[24,21],[31,18],[38,21.5],[45,18]]},
+ zander:{n:'Zander',d:'M6 21c6-7 16-9 28-9 12 0 24 3 34 7l8-6v16l-8-6c-10 4-22 7-34 7-12 0-22-2-28-9Z M26 12l2-6 3 5 3-6 3 5 3-5 2 6 M48 13l5-4 2 5',e:[15,19]},
+ barsch:{n:'Barsch',d:'M8 22c5-9 15-14 27-14 12 0 22 5 30 11l8-6v16l-8-6c-8 6-18 10-30 10-12 0-22-3-27-11Z M24 9l3-6 3 5 3-6 3 5 3-5 1 6 M33 12v20 M41 11v22 M49 13v18',e:[17,20]},
+ rapfen:{n:'Rapfen',d:'M5 22c5-8 15-12 29-12s26 4 32 8l10-10-4 11 4 11-10-10c-6 4-18 8-32 8s-24-2-29-6Z M5 22l9-5 M30 10l5-7 6 8 M40 29l3 5 4-6 M18 20c14-1 30-1 46 0',e:[16,17.5]},
+ waller:{n:'Waller',d:'M5 18c4-4 10-5 18-5 18 0 34 3 46 8l8-2-4 7c-14 4-32 6-50 6-8 0-14-2-18-6 M5 18c0 4 1 6 5 8 M8 22c-3 3-5 7-6 10 M10 23c-2 4-2 7-1 10',e:[14,17]},
+ sonst:{n:'Sonstiges',d:'M10 20c6-6 14-8 24-8s20 3 28 8l8-6v12l-8-6c-8 5-18 8-28 8s-18-2-24-8Z M36 17c0-3 6-3 6 0s-3 3-3 6 M39 27v.5',e:[18,19]}
+};
+const svgFish=(k,c)=>`<svg viewBox="0 0 80 40" aria-hidden="true"><path d="${F[k].d}" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${F[k].e[0]}" cy="${F[k].e[1]}" r="1.6" fill="${c||'currentColor'}" stroke="none"/>${(F[k].s||[]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.1" fill="${c||'currentColor'}" stroke="none"/>`).join('')}</svg>`;
+const col=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+
+// ---------- Speicher (IndexedDB, nur auf diesem Gerät) ----------
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DB=null;
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('catchie',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('catches',{keyPath:'id'});d.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{if(!DB)return res(null);try{const t=DB.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}});
+const dbAll=()=>tx('catches','readonly',s=>s.getAll());
+const dbPut=c=>tx('catches','readwrite',s=>s.put(c)).catch(()=>toast('Speichern fehlgeschlagen'));
+const dbDel=id=>tx('catches','readwrite',s=>s.delete(id));
+const mGet=k=>tx('meta','readonly',s=>s.get(k));
+const mSet=(k,v)=>tx('meta','readwrite',s=>s.put(v,k)).catch(()=>{});
+
+const LD=['Gummifisch/Shad','Wobbler','Jerkbait','Spinner','Blinker','Spinnerbait/Chatterbait','Swimbait','Topwater','Dropshot','Texas-/Carolina-Rig','Köderfisch'];
+const DEF={hecht:70,zander:55,barsch:30,rapfen:55,waller:120,sonst:30};
+let catches=[], lures={custom:[],use:{}}, lastLen={}, sessions=[], live=null;
+let filter='alle', freshId=null;
+
+const dayLbl=ts=>{const d=new Date(ts),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
+  if(d.toDateString()===n.toDateString())return'Heute';if(d.toDateString()===y.toDateString())return'Gestern';
+  return d.toLocaleDateString('de-DE',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
+const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const kgTxt=w=>w?(w.toLocaleString('de-DE',{maximumFractionDigits:1})+' kg'):'';
+
+let year=new Date().getFullYear(), mode='list';
+const yOf=ts=>new Date(ts).getFullYear();
+const years=()=>{const s=new Set([new Date().getFullYear()]);catches.forEach(c=>s.add(yOf(c.ts)));sessions.forEach(x=>s.add(yOf(x.s)));return[...s].sort((a,b)=>a-b)};
+const inYear=(y=year)=>catches.filter(c=>yOf(c.ts)===y);
+const bigName=k=>k==='sonst'?'Größter Fisch':'Größter '+F[k].n;
+function renderYear(){const ys=years();if(!ys.includes(year))year=ys[ys.length-1];$('#yLbl').textContent=year;
+  $('#yPrev').disabled=year<=ys[0];$('#yNext').disabled=year>=ys[ys.length-1]}
+$('#yPrev').addEventListener('click',()=>{const ys=years(),i=ys.indexOf(year);if(i>0){year=ys[i-1];renderList()}});
+$('#yNext').addEventListener('click',()=>{const ys=years(),i=ys.indexOf(year);if(i<ys.length-1){year=ys[i+1];renderList()}});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;$$('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));renderList()});
+
+function renderFilter(){
+  const opts=[['alle','Alle']].concat(Object.keys(F).map(k=>[k,F[k].n]));
+  $('#filt').innerHTML=opts.map(([k,n])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${k==='alle'?'':`<i style="width:8px;height:8px;border-radius:50%;background:var(--${k})"></i>`}${n}</button>`).join('');
+}
+function renderList(){
+  renderYear();
+  const Y=inYear(), L=Y.filter(c=>filter==='alle'||c.k===filter);
+  // Kennzahlen oben: folgen Jahr und Fischart
+  $('#stN').textContent=L.length;$('#stNl').textContent=(filter==='alle'?'Fänge ':F[filter].n+'-Fänge ')+year;
+  const big=L.filter(c=>c.l).sort((a,b)=>b.l-a.l)[0];
+  $('#stR').innerHTML=big?big.l+'<small style="font-size:14px"> cm</small>':'–';
+  $('#stRl').textContent=filter!=='alle'?bigName(filter):(big?bigName(big.k):'Größter Fisch');
+  renderHours();
+  $('#list').hidden=mode!=='list';$('#statsView').hidden=mode!=='stats';
+  if(mode==='stats'){renderStats(L,Y);return}
+  if(!catches.length){$('#list').innerHTML=`<div class="card emptyc">${svgFish('hecht',col('ac')).replace('<svg','<svg width="120" height="60"')}<b>Noch keine Fänge</b><p>Tipp unten in der Mitte auf das große Plus – drei Taps und dein erster Fang ist drin.</p></div>`;return}
+  let h='',last='';
+  L.forEach(c=>{const dl=dayLbl(c.ts);if(dl!==last){h+=`<div class="day">${dl}</div>`;last=dl}
+    const meta=[c.lures.length?c.lures.map(esc).join(', '):'Köder –',hm(c.ts),c.wx?Math.round(c.wx.p)+' hPa':'',kgTxt(c.w)].filter(Boolean).join(' · ');
+    h+=`<button class="catch${c.id===freshId?' new':''}" data-id="${c.id}"><div class="ico">${c.photos.length?`<img src="${c.photos[0]}" alt=""><i class="badge" style="background:var(--${c.k})"></i>`:svgFish(c.k,col(c.k))}</div><div><b>${F[c.k].n}</b><div class="meta">${meta}</div></div><div class="len">${c.l?c.l+'<small>cm</small>':'–<small>ohne Maß</small>'}</div></button>`});
+  $('#list').innerHTML=h||`<div class="card muted" style="text-align:center">Keine ${filter==='alle'?'Fänge':F[filter].n+'-Fänge'} in ${year}.</div>`;
+}
+function yearSessions(y=year){return sessions.filter(s=>yOf(s.s)===y).concat(live&&yOf(live)===y?[{s:live,e:Date.now(),live:1}]:[])}
+function renderHours(){const ms=yearSessions().reduce((a,s)=>a+(s.e-s.s),0);const h=ms/36e5;
+  $('#stH').innerHTML=(h<10?h.toLocaleString('de-DE',{maximumFractionDigits:1}):Math.round(h))+'<small style="font-size:14px"> h</small>'}
+
+const bars=(rows,colr)=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="brow"><span class="nm">${r.n}</span><div class="tr"><i style="width:${(r.v/mx*100).toFixed(1)}%;background:${r.c||colr}"></i></div><span class="v">${r.t??r.v}</span></div>`).join('')};
+function renderStats(L,Y){
+  const who=filter==='alle'?'Fänge':F[filter].n+'-Fänge', prev=inYear(year-1).filter(c=>filter==='alle'||c.k===filter).length;
+  if(!L.length){$('#statsView').innerHTML=`<div class="card emptyc"><b>Keine ${who} in ${year}</b><p>Sobald du Fänge einträgst, erscheint hier deine Statistik.</p></div>`;return}
+  let h='';
+  // Überblick
+  const withL=L.filter(c=>c.l), avg=withL.length?Math.round(withL.reduce((a,c)=>a+c.l,0)/withL.length):null;
+  const rel=L.filter(c=>c.rel).length, diff=L.length-prev;
+  const S=yearSessions(), hrs=S.reduce((a,s)=>a+(s.e-s.s),0)/36e5;
+  const blank=S.filter(s=>!catches.some(c=>c.ts>=s.s&&c.ts<=s.e)).length;
+  h+=`<div class="sbox"><h3>Überblick ${year}</h3><div class="kp">
+   <div class="stat"><div class="num">${L.length}</div><span>${who} <em class="${diff>=0?'up':'dn'}">${prev?(diff>=0?'+':'')+diff+' ggü. '+(year-1):''}</em></span></div>
+   <div class="stat"><div class="num">${avg?avg+' cm':'–'}</div><span>Ø Länge</span></div>
+   <div class="stat"><div class="num">${Math.round(rel/L.length*100)} %</div><span>zurückgesetzt</span></div>
+   <div class="stat"><div class="num">${S.length}</div><span>Angeltage${blank?` · ${blank} ohne Fang`:''}</span></div>
+   <div class="stat"><div class="num">${hrs<10?hrs.toLocaleString('de-DE',{maximumFractionDigits:1}):Math.round(hrs)} h</div><span>am Wasser</span></div>
+   <div class="stat"><div class="num">${hrs>=.5?(Y.filter(c=>filter==='alle'||c.k===filter).filter(c=>S.some(s=>c.ts>=s.s&&c.ts<=s.e)).length/hrs).toLocaleString('de-DE',{maximumFractionDigits:1}):'–'}</div><span>Fänge pro Stunde</span></div>
+  </div></div>`;
+  // Fischarten (nur bei "Alle")
+  if(filter==='alle'){const r=Object.keys(F).map(k=>({n:F[k].n,v:Y.filter(c=>c.k===k).length,c:col(k)})).filter(r=>r.v).sort((a,b)=>b.v-a.v);
+    h+=`<div class="sbox"><h3>Fänge nach Fischart</h3>${bars(r)}</div>`}
+  // Top-Köder
+  const lc={};L.forEach(c=>c.lures.forEach(n=>lc[n]=(lc[n]||0)+1));
+  const lr=Object.entries(lc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,v])=>({n:esc(n),v}));
+  h+=`<div class="sbox"><h3>Top-Köder <span>${filter==='alle'?'alle Arten':'für '+F[filter].n}</span></h3>${lr.length?bars(lr,col('ac')):'<span class="muted">Noch keine Köder erfasst.</span>'}</div>`;
+  // Rekorde & Durchschnitt je Art
+  const ks=filter==='alle'?Object.keys(F):[filter];
+  const recs=ks.map(k=>{const a=L.filter(c=>c.k===k&&c.l);if(!a.length)return'';const b=a.reduce((x,y)=>y.l>x.l?y:x);const av=Math.round(a.reduce((s,c)=>s+c.l,0)/a.length);
+    return`<div class="rec"><div class="ico">${svgFish(k,col(k))}</div><div><b>${F[k].n}</b><span>${new Date(b.ts).toLocaleDateString('de-DE',{day:'numeric',month:'short'})} · Ø ${av} cm aus ${a.length}</span></div><div class="v">${b.l} cm<small>Rekord</small></div></div>`}).join('');
+  if(recs)h+=`<div class="sbox"><h3>Rekorde ${year}</h3>${recs}</div>`;
+  // Monate
+  const mc=Array(12).fill(0);L.forEach(c=>mc[new Date(c.ts).getMonth()]++);const mm=Math.max(1,...mc);const ML='JFMAMJJASOND';
+  h+=`<div class="sbox"><h3>Fänge pro Monat</h3><div class="months">${mc.map((v,i)=>`<div title="${v} Fänge"><i class="${v?'':'z'}" style="height:${v?Math.max(6,v/mm*80):2}px"></i>${ML[i]}</div>`).join('')}</div></div>`;
+  // Tageszeit
+  const tz=[['Früh (4–9 Uhr)',4,9],['Vormittag (9–13)',9,13],['Nachmittag (13–17)',13,17],['Abend (17–21)',17,21],['Nacht (21–4)',21,28]];
+  const tr=tz.map(([n,a,b])=>({n,v:L.filter(c=>{let hh=new Date(c.ts).getHours();if(hh<4)hh+=24;return hh>=a&&hh<b}).length}));
+  h+=`<div class="sbox"><h3>Beste Tageszeit</h3>${bars(tr,col('bl'))}</div>`;
+  const wl=L.filter(c=>c.wx);
+  if(wl.length){const tr=['fallend','stabil','steigend'].map(k=>({n:'Luftdruck '+k,v:wl.filter(c=>c.wx.trend===k).length,c:k==='fallend'?col('or'):k==='steigend'?col('bl'):col('mu')}));
+    h+=`<div class="sbox"><h3>Fänge nach Luftdruck-Trend <span>${wl.length} mit Wetterdaten</span></h3>${bars(tr)}</div>`}
+  const sp={};L.forEach(c=>{if(c.spot)sp[c.spot]=(sp[c.spot]||0)+1});const spr=Object.entries(sp).map(([id,v])=>({n:esc((spots.find(s=>s.id===id)||{n:'gelöschter Platz'}).n),v})).sort((a,b)=>b.v-a.v).slice(0,5);
+  if(spr.length)h+=`<div class="sbox"><h3>Top-Plätze</h3>${bars(spr,col('ac'))}</div>`;
+  if(!wl.length)h+=`<p class="sample">Auswertungen nach Luftdruck erscheinen, sobald Fänge mit Wetterdaten gespeichert sind.</p>`;
+  $('#statsView').innerHTML=h;
+}
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderFilter();renderList()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.catch');if(b)openDetail(b.dataset.id)});
+
+// ---------- Angeltag ----------
+let tick;
+function sessUI(){const b=$('#sessBtn');clearInterval(tick);
+  if(live){b.classList.add('live');$('#sessT').textContent='Angeltag läuft';$('#sessS').textContent='Antippen für Feierabend';
+    const up=()=>{const m=Math.floor((Date.now()-live)/60000);$('#sessTime').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');renderHours()};up();tick=setInterval(up,15000)}
+  else{b.classList.remove('live');$('#sessT').textContent='Ich bin am Wasser';$('#sessS').textContent='Angeltag starten – zählt auch ohne Fang';$('#sessTime').textContent=''}}
+$('#sessBtn').addEventListener('click',()=>{
+  if(!live){live=Date.now();mSet('live',live);toast('Angeltag gestartet – Petri Heil!')}
+  else{sessions.push({s:live,e:Date.now()});live=null;mSet('sessions',sessions);mSet('live',null);toast('Feierabend – Angeltag gespeichert')}
+  sessUI();renderHours()});
+
+// ---------- Sonne & Mond (Formeln nach SunCalc, Abtastung alle 10 Minuten) ----------
+const AS=(()=>{const rad=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545,e=rad*23.4397;
+  const toDays=d=>d/dayMs-0.5+J1970-J2000;
+  const ra=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l));
+  const dec=(l,b)=>Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l));
+  const alt=(H,phi,d)=>Math.asin(Math.sin(phi)*Math.sin(d)+Math.cos(phi)*Math.cos(d)*Math.cos(H));
+  const sid=(d,lw)=>rad*(280.16+360.9856235*d)-lw;
+  const sunC=d=>{const M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;return{dec:dec(L,0),ra:ra(L,0)}};
+  const moonC=d=>{const L=rad*(218.316+13.176396*d),M=rad*(134.963+13.064993*d),F=rad*(93.272+13.229350*d),l=L+rad*6.289*Math.sin(M),b=rad*5.128*Math.sin(F);return{ra:ra(l,b),dec:dec(l,b),dist:385001-20905*Math.cos(M)}};
+  const sunAlt=(t,la,lo)=>{const d=toDays(t),c=sunC(d);return alt(sid(d,rad*-lo)-c.ra,rad*la,c.dec)/rad};
+  const moonAlt=(t,la,lo)=>{const d=toDays(t),c=moonC(d);return alt(sid(d,rad*-lo)-c.ra,rad*la,c.dec)/rad};
+  const illum=t=>{const d=toDays(t),s=sunC(d),m=moonC(d),sd=149598000,phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra)),inc=Math.atan2(sd*Math.sin(phi),m.dist-sd*Math.cos(phi)),ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
+    return{fraction:(1+Math.cos(inc))/2,phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI}};
+  // Ereignisse in [t0,t1): Sonnenauf/-untergang, Mondauf/-untergang, Mond oben (Zenit) / unten (Nadir)
+  function events(t0,t1,la,lo){const st=6e5,ev=[];let ps=sunAlt(t0,la,lo),pm=moonAlt(t0,la,lo),pm2=moonAlt(t0-st,la,lo);
+    for(let t=t0+st;t<=t1;t+=st){const s=sunAlt(t,la,lo),m=moonAlt(t,la,lo);
+      const x=(a,b,h)=>Math.round(t-st*(b-h)/(b-a));
+      if(ps<-0.833&&s>=-0.833)ev.push({t:x(ps,s,-0.833),k:'sunrise'});if(ps>=-0.833&&s<-0.833)ev.push({t:x(ps,s,-0.833),k:'sunset'});
+      if(pm<0.133&&m>=0.133)ev.push({t:x(pm,m,0.133),k:'moonrise'});if(pm>=0.133&&m<0.133)ev.push({t:x(pm,m,0.133),k:'moonset'});
+      if(pm>pm2&&pm>=m)ev.push({t:t-st,k:'transit'});if(pm<pm2&&pm<=m)ev.push({t:t-st,k:'nadir'});
+      pm2=pm;pm=m;ps=s}return ev}
+  const phaseName=p=>p<.03||p>.97?'Neumond':p<.22?'zunehmende Sichel':p<.28?'erstes Viertel':p<.47?'zunehmender Mond':p<.53?'Vollmond':p<.72?'abnehmender Mond':p<.78?'letztes Viertel':'abnehmende Sichel';
+  return{events,illum,phaseName}})();
+// ---------- Wetter (Open-Meteo, kostenlos, ohne Konto) & Beißindex ----------
+const WX={
+  url:(la,lo,past=2)=>`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&hourly=temperature_2m,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation&past_days=${past}&forecast_days=7&timeformat=unixtime&timezone=auto&wind_speed_unit=kmh`,
+  parse(j){const h=j.hourly;return{t:h.time.map(x=>x*1000),temp:h.temperature_2m,p:h.pressure_msl,cl:h.cloud_cover,ws:h.wind_speed_10m,wd:h.wind_direction_10m,pr:h.precipitation,at:Date.now(),la:j.latitude,lo:j.longitude}},
+  idx(w,ts){let i=0;for(let k=0;k<w.t.length;k++)if(w.t[k]<=ts)i=k;return i},
+  trend(w,i){const d=w.p[i]-w.p[Math.max(0,i-3)];return{d,k:d<=-0.5?'fallend':d>=0.5?'steigend':'stabil'}},
+  dir:g=>['N','NO','O','SO','S','SW','W','NW'][Math.round(((g%360)+360)%360/45)%8],
+  // Beißindex 0–100 je Stunde: Luftdruck-Trend 30 %, Solunar 25 %, Dämmerung 20 %, Bewölkung 15 %, Wind 10 %
+  bite(w,i,ev){const t=w.t[i],d=w.p[i]-w.p[Math.max(0,i-3)];
+    let P=d<-3?.6:d<=-0.5?1:d<0.5?.75:d<=2?.45:.25;if(w.p[i]>1025)P*=.85;
+    const near=(k,win)=>ev.some(e=>e.k===k&&Math.abs(e.t-t)<=win);
+    const major=near('transit',36e5*1.25)||near('nadir',36e5*1.25),minor=near('moonrise',36e5*.75)||near('moonset',36e5*.75);
+    const ph=AS.illum(t).phase,strong=ph<.08||ph>.92||Math.abs(ph-.5)<.08;
+    let S=major?1:minor?.75:.4;if(strong)S=Math.min(1,S+.15);
+    const dr=Math.min(...ev.filter(e=>e.k==='sunrise'||e.k==='sunset').map(e=>Math.abs(e.t-t)),9e9);
+    const sunUp=(()=>{const r=ev.filter(e=>e.k==='sunrise'&&e.t<=t).pop(),s=ev.filter(e=>e.k==='sunset'&&e.t<=t).pop();return r&&(!s||r.t>s.t)})();
+    const D=dr<=36e5?1:dr<=72e5?.7:sunUp?.4:.3;
+    const C=.4+.6*Math.min(100,w.cl[i])/100;
+    const ws=w.ws[i],Wd=ws<5?.6:ws<=20?1:ws<=35?.6:.2;
+    const v=Math.round(100*(.30*P+.25*S+.20*D+.15*C+.10*Wd));
+    const why=[];
+    if(d<=-0.5&&d>=-3)why.push('Luftdruck fällt langsam');else if(d<-3)why.push('Luftdruck fällt stark');else if(d>=0.5)why.push('Luftdruck steigt');else why.push('Luftdruck stabil');
+    if(major)why.push(near('transit',36e5*1.25)?'Mond im Zenit':'Mond im Nadir');else if(minor)why.push(near('moonrise',36e5*.75)?'Mondaufgang':'Monduntergang');
+    if(strong)why.push(ph<.08||ph>.92?'Neumond-Phase':'Vollmond-Phase');
+    if(dr<=36e5)why.push('Dämmerung');
+    if(w.cl[i]>=70)why.push('bedeckt');else if(w.cl[i]<=20)why.push('klarer Himmel');
+    if(ws>35)why.push('Sturm');else if(ws<5)why.push('kaum Wind');
+    return{v,why}},
+  word:v=>v>=75?'Top':v>=55?'Gut':v>=35?'Mäßig':'Schlecht',
+  // beste zusammenhängende Zeitfenster eines Tages (Stunden mit Index ≥ 60, sonst die besten 2 h)
+  windows(list){const g=[];let cur=null;const thr=Math.max(60,Math.max(...list.map(x=>x.v))-8);list.forEach(x=>{if(x.v>=thr){if(cur&&x.t-cur.e<=36e5){cur.e=x.t;cur.m=Math.max(cur.m,x.v)}else{cur={s:x.t,e:x.t,m:x.v};g.push(cur)}}});
+    if(!g.length&&list.length){const b=list.reduce((a,c)=>c.v>a.v?c:a);g.push({s:b.t,e:b.t,m:b.v})}return g.sort((a,b)=>b.m-a.m).slice(0,3).sort((a,b)=>a.s-b.s)}
+};
+// ---------- Standort ----------
+let spots=[], me=null, loc='me', day=0, wxNow=null, evNow=null, biNow=null, netState='?';
+const dist=(a,b,c,d)=>{const R=6371e3,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return R*Math.hypot(x,y)};
+const nearSpot=(la,lo)=>{let b=null,bd=500;spots.forEach(s=>{const d=dist(la,lo,s.la,s.lo);if(d<bd){bd=d;b=s}});return b};
+function getPos(timeout=8000){return new Promise(res=>{
+  if(!navigator.geolocation)return res(null);
+  try{navigator.geolocation.getCurrentPosition(p=>{me={la:p.coords.latitude,lo:p.coords.longitude,t:Date.now()};mSet('me',me);res(me)},()=>res(null),{enableHighAccuracy:true,timeout,maximumAge:120000})}catch(_){res(null)}})}
+const hh=t=>new Date(t).getHours();
+const tHM=t=>hm(t);
+
+// ---------- Wetter laden (mit Zwischenspeicher für offline) ----------
+async function getWx(la,lo,{past=2,force=false}={}){
+  const key='wx:'+la.toFixed(2)+','+lo.toFixed(2),c=await mGet(key).catch(()=>null);
+  if(c&&!force&&Date.now()-c.at<30*60e3&&(past<=2||c.past>=past))return c;
+  try{const r=await fetch(WX.url(la,lo,Math.min(92,past)));if(!r.ok)throw 0;const w=WX.parse(await r.json());w.past=past;mSet(key,w);netState='ok';return w}
+  catch(_){netState='fail';return c?Object.assign(c,{stale:true}):null}}
+const evFor=(w,la,lo)=>AS.events(w.t[0]-864e5,w.t[w.t.length-1]+864e5,la,lo);
+
+// ---------- Prognose ----------
+function renderLocs(){$('#locs').innerHTML=`<button class="chip${loc==='me'?' on':''}" data-l="me">◎ Mein Standort</button>`+spots.map(s=>`<button class="chip${loc===s.id?' on':''}" data-l="${s.id}">${esc(s.n)}</button>`).join('')}
+$('#locs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;loc=b.dataset.l;renderPrognose()});
+$('#daySeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=+b.dataset.v;$$('#daySeg button').forEach(x=>x.classList.toggle('on',x===b));renderDay()});
+function note(html){const n=$('#wxNote');n.innerHTML=html||'';n.classList.toggle('on',!!html)}
+function resetP(msg){$('#giV').textContent='–';$('#giW').textContent=msg;$('#giWhy').textContent='';$('#arc').setAttribute('stroke-dasharray','0 327');
+  ['#hours','#best','#days','#astro'].forEach(s=>$(s).innerHTML='');['#wT','#wP','#wW'].forEach(s=>$(s).textContent='–');$('#press').innerHTML=''}
+async function renderPrognose(){
+  renderLocs();let la,lo,name;
+  if(loc==='me'){
+    if(!me||Date.now()-me.t>10*60e3){$('#giW').textContent='Standort …';await getPos()}
+    if(!me){resetP('Kein Standort');$('#pSub').textContent='Beißindex und Wetter';
+      note(`Dein Standort ist nicht verfügbar. ${spots.length?'Wähle oben einen gespeicherten Platz oder ':''}erlaube den Standortzugriff.<br><button id="locRetry">Standort erneut abfragen</button><br><small>In der Vorschau hier ist GPS grundsätzlich gesperrt – auf der veröffentlichten App-Adresse klappt es.</small>`);
+      const r=$('#locRetry');r&&r.addEventListener('click',()=>renderPrognose());return}
+    la=me.la;lo=me.lo;name='Aktueller Standort'}
+  else{const s=spots.find(x=>x.id===loc);if(!s){loc='me';return renderPrognose()}la=s.la;lo=s.lo;name=s.n}
+  $('#pSub').textContent=name;$('#giW').textContent='Lädt …';
+  const w=await getWx(la,lo);
+  if(!w){resetP('Keine Daten');note('Wetterdaten konnten nicht geladen werden. In dieser Vorschau sind Internet-Abfragen gesperrt; auf der veröffentlichten App-Adresse kommen hier die echten Daten von Open-Meteo. Offline zeigt die App die zuletzt geladene Prognose.');return}
+  note(w.stale?`Offline – Prognose vom ${new Date(w.at).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} Uhr.`:'');
+  wxNow=w;evNow=evFor(w,la,lo);biNow=w.t.map((_,i)=>WX.bite(w,i,evNow));
+  const i=WX.idx(w,Date.now()),b=biNow[i],tr=WX.trend(w,i);
+  $('#giV').textContent=b.v;$('#giW').textContent=WX.word(b.v);$('#giWhy').textContent=b.why.join(', ')+'.';
+  const arc=$('#arc');arc.style.transition='none';arc.setAttribute('stroke-dasharray','0 327');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dasharray .9s ease';arc.setAttribute('stroke-dasharray',(3.27*b.v).toFixed(0)+' 327')}));
+  $('#wT').textContent=Math.round(w.temp[i])+'°';
+  $('#wP').innerHTML=`<span style="color:${tr.k==='fallend'?'var(--or)':tr.k==='steigend'?'var(--bl)':'var(--tx)'}">${Math.round(w.p[i])} ${tr.k==='fallend'?'↘':tr.k==='steigend'?'↗':'→'}</span>`;$('#wPl').textContent='hPa, '+tr.k;
+  $('#wW').textContent=Math.round(w.ws[i]);$('#wWl').textContent='km/h aus '+WX.dir(w.wd[i]);
+  renderDay();drawP();
+  // 7 Tage
+  const d0=new Date();d0.setHours(0,0,0,0);let dh='';
+  for(let k=0;k<7;k++){const a=d0.getTime()+k*864e5,e=a+864e5,ix=w.t.map((t,j)=>t>=a&&t<e?j:-1).filter(j=>j>=0);if(!ix.length)continue;
+    const tmp=ix.map(j=>w.temp[j]),bs=ix.filter(j=>hh(w.t[j])>=5&&hh(w.t[j])<=22).map(j=>biNow[j].v),mx=Math.max(...bs);
+    const lab=k===0?'Heute':k===1?'Morgen':new Date(a).toLocaleDateString('de-DE',{weekday:'short',day:'numeric'});
+    dh+=`<div class="d"><b>${lab}</b><div class="tr"><i style="width:${mx}%"></i></div><span class="t">${Math.round(Math.min(...tmp))}–${Math.round(Math.max(...tmp))}°</span><span class="pi">${mx}</span></div>`}
+  $('#days').innerHTML=dh;
+  // Sonne & Mond heute
+  const a=d0.getTime(),e=a+864e5,te=evNow.filter(x=>x.t>=a&&x.t<e),f=k=>{const x=te.find(y=>y.k===k);return x?tHM(x.t):'–'};
+  const il=AS.illum(Date.now()),nz=evNow.find(x=>(x.k==='transit'||x.k==='nadir')&&x.t>Date.now());
+  $('#astro').innerHTML=`<div class="stat"><div class="num">${f('sunrise')} / ${f('sunset')}</div><span>Sonne auf / unter</span></div>
+   <div class="stat"><div class="num">${Math.round(il.fraction*100)} %</div><span>${AS.phaseName(il.phase)}</span></div>
+   <div class="stat"><div class="num">${f('moonrise')} / ${f('moonset')}</div><span>Mond auf / unter</span></div>
+   <div class="stat"><div class="num">${nz?tHM(nz.t):'–'}</div><span>nächste Major-Phase (Mond ${nz&&nz.k==='transit'?'im Zenit':'im Nadir'})</span></div>`;
+}
+function renderDay(){const w=wxNow;if(!w)return;const d0=new Date();d0.setHours(0,0,0,0);const a=d0.getTime()+day*864e5;
+  const L=[];for(let h=6;h<=21;h++){const t=a+h*36e5,j=WX.idx(w,t);if(Math.abs(w.t[j]-t)<36e5)L.push({t,v:biNow[j].v})}
+  const win=WX.windows(L),thr=Math.max(60,Math.max(...L.map(x=>x.v))-8),nowH=day===0?new Date().getHours():-1;
+  $('#hours').innerHTML=L.map(x=>`<i class="${x.v>=thr?'top':''}${hh(x.t)===nowH?' now':''}" style="height:${x.v}%" title="${hh(x.t)} Uhr: ${x.v}"></i>`).join('');
+  $('#best').innerHTML=win.map(x=>`<span>${hh(x.s)}–${hh(x.e)+1} Uhr · ${x.m}</span>`).join('')}
+const press=$('#press');
+const drawP=()=>{const w=wxNow,W=press.clientWidth,H=press.clientHeight;if(!w||!W)return;const now=Date.now(),a=now-864e5,b=now+2*864e5;
+  const ix=w.t.map((t,j)=>t>=a&&t<=b?j:-1).filter(j=>j>=0);if(ix.length<2)return;const ps=ix.map(j=>w.p[j]),mn=Math.min(...ps)-1,mx=Math.max(...ps)+1;
+  const x=t=>8+(t-a)/(b-a)*(W-16),y=v=>H-18-(v-mn)/(mx-mn)*(H-36);
+  const d=ix.map((j,k)=>(k?'L':'M')+x(w.t[j]).toFixed(1)+' '+y(w.p[j]).toFixed(1)).join(' '),nx=x(now),pn=w.p[WX.idx(w,now)];
+  press.innerHTML=`<line x1="${nx}" x2="${nx}" y1="4" y2="${H-14}" stroke="#8FA3A8" stroke-dasharray="3 4"/><text x="${nx+6}" y="14" fill="#8FA3A8" font-size="12" font-family="Inter">jetzt ${Math.round(pn)} hPa</text>
+  <path d="${d}" fill="none" stroke="#3FB8FF" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${nx}" cy="${y(pn)}" r="5" fill="#3FB8FF"/>
+  <text x="8" y="${H-2}" fill="#8FA3A8" font-size="12" font-family="Inter">−24 h</text><text x="${W-8}" y="${H-2}" text-anchor="end" fill="#8FA3A8" font-size="12" font-family="Inter">+48 h</text>
+  <text x="${W-8}" y="14" text-anchor="end" fill="#8FA3A8" font-size="11" font-family="Inter">${Math.round(mx-1)}</text><text x="${W-8}" y="${H-22}" text-anchor="end" fill="#8FA3A8" font-size="11" font-family="Inter">${Math.round(mn+1)}</text>`};
+const roP=new ResizeObserver(drawP);roP.observe(press);
+
+// ---------- Fang mit Standort & Wetter anreichern ----------
+async function enrich(rec,{askPos=true}={}){
+  rec.moon=AS.phaseName(AS.illum(rec.ts).phase);
+  if(rec.la==null&&askPos){const p=(me&&Date.now()-me.t<5*60e3)?me:await getPos(8000);if(p){rec.la=p.la;rec.lo=p.lo}}
+  if(rec.la!=null){const s=nearSpot(rec.la,rec.lo);rec.spot=s?s.id:null;
+    const past=Math.ceil((Date.now()-rec.ts)/864e5)+1,w=await getWx(rec.la,rec.lo,{past:Math.max(2,past)});
+    if(w&&rec.ts>=w.t[0]&&rec.ts<=w.t[w.t.length-1]){const i=WX.idx(w,rec.ts),tr=WX.trend(w,i);
+      rec.wx={temp:w.temp[i],p:w.p[i],trend:tr.k,d:tr.d,ws:w.ws[i],wd:w.wd[i],cl:w.cl[i],pr:w.pr[i]};rec.bi=WX.bite(w,i,evFor(w,rec.la,rec.lo)).v;rec.wxPending=false}
+    else rec.wxPending=true}
+  await dbPut(rec);return rec}
+async function retryPending(){for(const c of catches.filter(c=>c.wxPending&&c.la!=null)){await enrich(c,{askPos:false})}renderList()}
+
+// ---------- Karte (OpenStreetMap über Leaflet) ----------
+let map=null,tiles={},layerMk=null,tileOk=0,tileErr=0;
+const divI=(cls,style,sz)=>L.divIcon({className:'',html:`<div class="${cls}" style="${style||''}"></div>`,iconSize:[sz,sz],iconAnchor:cls==='pinI'?[13,26]:[sz/2,sz/2]});
+function mkTiles(){
+  tiles.map=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap-Mitwirkende'});
+  tiles.sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Bilder © Esri, Maxar, Earthstar Geographics'});
+  Object.values(tiles).forEach(t=>{t.on('tileload',()=>{tileOk++;$('#mapFb').classList.remove('on')});t.on('tileerror',()=>{tileErr++;if(!tileOk&&tileErr>3)$('#mapFb').classList.add('on')})})}
+function initMap(){
+  if(map)return;if(!window.L){$('#mapFb').classList.add('on');$('#mapFb').innerHTML='<b style="display:block;color:var(--tx);font-size:15px;margin-bottom:4px">Karte nicht geladen</b>Die Kartenbibliothek konnte nicht geladen werden (offline?). Plätze über „Hier speichern“ gehen trotzdem.';$('#spCenter').hidden=true;return}
+  map=L.map('map',{zoomControl:false,attributionControl:true}).setView(me?[me.la,me.lo]:spots[0]?[spots[0].la,spots[0].lo]:[51.1,10.4],me||spots[0]?13:6);
+  mkTiles();tiles.map.addTo(map);layerMk=L.layerGroup().addTo(map);
+  map.on('contextmenu',e=>openSpotForm(null,e.latlng.lat,e.latlng.lng));
+  setTimeout(()=>map.invalidateSize(),50);renderMarkers()}
+$('#lyrSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!map)return;$$('#lyrSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  Object.values(tiles).forEach(t=>map.removeLayer(t));tiles[b.dataset.v].addTo(map)});
+function renderMarkers(){if(!map)return;layerMk.clearLayers();
+  catches.filter(c=>c.la!=null).forEach(c=>L.marker([c.la,c.lo],{icon:divI('dotI','background:'+col(c.k),14)}).on('click',()=>openDetail(c.id)).addTo(layerMk));
+  spots.forEach(s=>L.marker([s.la,s.lo],{icon:divI('pinI','',26)}).on('click',()=>openSpot(s.id)).addTo(layerMk));
+  if(me)L.marker([me.la,me.lo],{icon:divI('meI','',18),interactive:false}).addTo(layerMk)}
+const spotCatches=s=>catches.filter(c=>c.spot===s.id||(c.la!=null&&dist(c.la,c.lo,s.la,s.lo)<500));
+function renderSpots(){
+  $('#spots').innerHTML=spots.length?spots.map(s=>{const cs=spotCatches(s),top={};cs.forEach(c=>top[c.k]=(top[c.k]||0)+1);const k=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];
+    return`<button class="spot" data-s="${s.id}"><i class="pin"${k?` style="background:var(--${k[0]})"`:''}></i><div><b>${esc(s.n)}</b><span>${[s.w&&esc(s.w),k&&'meist '+F[k[0]].n].filter(Boolean).join(' · ')||'noch keine Fänge'}</span></div><div class="n">${cs.length}<span class="muted" style="font:500 12px Inter"> Fänge</span></div></button>`}).join('')
+    :`<div class="card muted" style="text-align:center;margin-top:8px">Noch keine Plätze. Tipp auf „Hier speichern“ oder drück lange auf die Karte.</div>`;
+  renderMarkers()}
+$('#spots').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openSpot(b.dataset.s)});
+let spEdit=null,spPos=null;
+function openSpotForm(s,la,lo){spEdit=s||null;spPos=s?{la:s.la,lo:s.lo}:{la,lo};
+  $('#spTitle').textContent=s?'Platz bearbeiten':'Platz speichern';$('#spCoord').textContent=spPos.la.toFixed(5)+', '+spPos.lo.toFixed(5);
+  $('#spN').value=s?s.n:'';$('#spW').value=s?s.w:'';$('#spNote').value=s?s.note:'';openS('#spotSheet');setTimeout(()=>$('#spN').focus(),250)}
+$('#spHere').addEventListener('click',async()=>{toast('Standort wird ermittelt …');const p=await getPos(10000);
+  if(!p){toast('Kein Standort – in der Vorschau ist GPS gesperrt');return}openSpotForm(null,p.la,p.lo);if(map)map.setView([p.la,p.lo],15)});
+$('#spCenter').addEventListener('click',()=>{if(!map){toast('Karte nicht verfügbar');return}const c=map.getCenter();openSpotForm(null,c.lat,c.lng)});
+$('#spSave').addEventListener('click',()=>{const n=$('#spN').value.trim();if(!n){$('#spN').focus();toast('Bitte einen Namen eingeben');return}
+  if(spEdit){Object.assign(spEdit,{n,w:$('#spW').value.trim(),note:$('#spNote').value.trim()})}
+  else spots.push({id:'s'+Date.now().toString(36),n,w:$('#spW').value.trim(),note:$('#spNote').value.trim(),la:spPos.la,lo:spPos.lo});
+  mSet('spots',spots);closeS();renderSpots();toast(spEdit?'Platz aktualisiert':'Platz gespeichert')});
+let sdId=null;
+function openSpot(id){const s=spots.find(x=>x.id===id);if(!s)return;sdId=id;$('#sdConf').classList.remove('on');
+  const cs=spotCatches(s),lc={},kc={};cs.forEach(c=>{c.lures.forEach(n=>lc[n]=(lc[n]||0)+1);kc[c.k]=(kc[c.k]||0)+1});
+  const tl=Object.entries(lc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,v])=>esc(n)+' ('+v+')').join(', ');
+  const big=cs.filter(c=>c.l).sort((a,b)=>b.l-a.l)[0];
+  $('#sdBody').innerHTML=`<h3>${esc(s.n)}</h3><p class="sub" style="margin:0">${s.w?esc(s.w)+' · ':''}${s.la.toFixed(4)}, ${s.lo.toFixed(4)}</p>
+   <div class="dgrid" style="margin-top:14px"><div class="stat"><div class="num">${cs.length}</div><span>Fänge hier</span></div><div class="stat"><div class="num">${big?big.l+' cm':'–'}</div><span>${big?bigName(big.k):'Größter Fisch'}</span></div>
+   <div class="stat" style="grid-column:span 2"><div class="num" style="font-size:16px">${tl||'–'}</div><span>beste Köder hier</span></div></div>
+   ${s.note?`<div class="dnote">${esc(s.note)}</div>`:''}
+   <button class="navl" style="width:100%;border:1px solid var(--ac);color:var(--ac)" id="sdProg">Prognose für diesen Platz</button>`;
+  $('#sdNav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}`;
+  openS('#spotDet');$('#sdProg').addEventListener('click',()=>{loc=s.id;closeS();location.hash='prognose';show()})}
+$('#sdEdit').addEventListener('click',()=>{const s=spots.find(x=>x.id===sdId);closeS();setTimeout(()=>openSpotForm(s),180)});
+$('#sdDel').addEventListener('click',()=>$('#sdConf').classList.add('on'));
+$('#sdNo').addEventListener('click',()=>$('#sdConf').classList.remove('on'));
+$('#sdYes').addEventListener('click',()=>{spots=spots.filter(s=>s.id!==sdId);catches.forEach(c=>{if(c.spot===sdId){c.spot=null;dbPut(c)}});if(loc===sdId)loc='me';mSet('spots',spots);closeS();renderSpots();toast('Platz gelöscht')});
+
+// Navigation über #name
+const views=['faenge','prognose','plaetze','freunde'];
+function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'faenge';
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
+  if(v==='prognose')renderPrognose();
+  if(v==='plaetze'){initMap();renderSpots();if(map)setTimeout(()=>map.invalidateSize(),60)}
+  window.scrollTo(0,0)}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.v}));
+addEventListener('hashchange',show);
+
+// Sheets
+let open=null;
+const openS=id=>{if(open)open.classList.remove('on');open=$(id);open.classList.add('on');$('#scrim').classList.add('on')};
+const closeS=()=>{if(open)open.classList.remove('on');$('#scrim').classList.remove('on');open=null};
+$('#scrim').addEventListener('click',closeS);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeS()});
+$('#profBtn').addEventListener('click',()=>openS('#profSheet'));
+// ---------- Fang erfassen ----------
+let pick=null,sel=new Set(),phs=[],lenOff=false,touched=false,editing=null,rel=true,vis='private',quiet=true;
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
+function wheel(el,min,max,step,fmt,onChange){
+  const n=Math.round((max-min)/step)+1;
+  el.innerHTML='<div class="pad"></div><div class="pad"></div>'+Array.from({length:n},(_,i)=>`<div>${fmt(min+i*step)}</div>`).join('')+'<div class="pad"></div><div class="pad"></div>';
+  const items=[...el.children].slice(2,2+n);let cur=-1,raf;
+  const upd=()=>{const i=Math.max(0,Math.min(n-1,Math.round(el.scrollTop/40)));if(i!==cur){if(cur>=0)items[cur].classList.remove('sel');items[i].classList.add('sel');cur=i;onChange(min+i*step)}};
+  el.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)},{passive:true});
+  el.addEventListener('click',e=>{const i=items.indexOf(e.target);if(i>=0)el.scrollTo({top:i*40,behavior:'smooth'})});
+  return{set(v){quiet=true;el.scrollTop=Math.round((v-min)/step)*40;upd();requestAnimationFrame(()=>requestAnimationFrame(()=>{quiet=false}))},get:()=>min+Math.max(cur,0)*step};
+}
+const showLen=()=>{const v=$('#lenV');if(lenOff){v.classList.add('off');v.textContent='ohne Maß'}else{v.classList.remove('off');v.innerHTML=wL.get()+'<small>cm</small>'}$('#noLen').classList.toggle('on',lenOff)};
+const wL=wheel($('#wLen'),10,200,1,v=>v,()=>{if(!quiet){touched=true;if(lenOff){lenOff=false}buzz(4)}showLen()});
+const wK=wheel($('#wKg'),0,60,1,v=>v,()=>{if(!quiet)buzz(4)});
+const wG=wheel($('#wG'),0,900,100,v=>v,()=>{if(!quiet)buzz(4)});
+$('#noLen').addEventListener('click',()=>{lenOff=!lenOff;showLen()});
+$('#wgtBtn').addEventListener('click',()=>{const on=$('#wgtBox').classList.toggle('on');$('#wgtBtn').classList.toggle('on',on);$('#wgtBtn').textContent=on?'Gewicht ✓':'+ Gewicht'});
+
+// Köder
+const allLures=()=>{const own=lures.custom.filter(c=>!c.hidden).map(c=>({n:c.name,own:c.id}));const base=LD.map(n=>({n}));
+  return base.concat(own).map((x,i)=>({...x,i})).sort((a,b)=>(lures.use[b.n]||0)-(lures.use[a.n]||0)||a.i-b.i)};
+function renderLures(){$('#lures').innerHTML=allLures().map(x=>`<button class="lure${sel.has(x.n)?' on':''}${x.own?' own':''}" data-n="${esc(x.n)}"${x.own?` data-own="${x.own}"`:''}>${esc(x.n)}</button>`).join('')+'<button class="lure addl" id="lAdd">+ Eigener Köder</button>'}
+let lEdit=null,lp,lpFired=false;
+const openLEdit=own=>{lEdit=own||null;const c=own&&lures.custom.find(c=>c.id===own);$('#ledit').classList.add('on');$('#lName').value=c?c.name:'';$('#lOk').textContent=c?'Speichern':'Hinzufügen';$('#lHide').hidden=!c;$('#lName').focus()};
+const closeLEdit=()=>{$('#ledit').classList.remove('on');lEdit=null};
+$('#lures').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-own]');lpFired=false;if(!b)return;lp=setTimeout(()=>{lpFired=true;buzz(15);openLEdit(b.dataset.own)},550)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('#lures').addEventListener(t,()=>clearTimeout(lp)));
+$('#lures').addEventListener('contextmenu',e=>{if(e.target.closest('[data-own]'))e.preventDefault()});
+$('#lures').addEventListener('click',e=>{if(lpFired){lpFired=false;return}const b=e.target.closest('.lure');if(!b)return;
+  if(b.id==='lAdd'){openLEdit(null);return}const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);b.classList.toggle('on');buzz(6)});
+$('#lOk').addEventListener('click',()=>{const name=$('#lName').value.trim().replace(/\s+/g,' ');if(!name){$('#lName').focus();return}
+  const exists=allLures().find(x=>x.n.toLowerCase()===name.toLowerCase());
+  if(lEdit){const c=lures.custom.find(c=>c.id===lEdit);if(exists&&exists.own!==lEdit){toast('Diesen Köder gibt es schon');return}
+    if(sel.has(c.name)){sel.delete(c.name);sel.add(name)}lures.use[name]=lures.use[c.name]||0;delete lures.use[c.name];c.name=name;toast('Köder umbenannt')}
+  else if(exists){sel.add(exists.n);toast('Schon in deiner Liste – ausgewählt')}
+  else{lures.custom.push({id:'l'+Date.now().toString(36),name});sel.add(name);toast('Köder gespeichert – steht ab jetzt immer in der Liste')}
+  mSet('lures',lures);closeLEdit();renderLures()});
+$('#lName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lOk').click()}});
+$('#lHide').addEventListener('click',()=>{const c=lures.custom.find(c=>c.id===lEdit);if(c){c.hidden=true;sel.delete(c.name);mSet('lures',lures);toast('Köder ausgeblendet')}closeLEdit();renderLures()});
+$('#lX').addEventListener('click',closeLEdit);
+
+// Fotos (werden verkleinert; Standortdaten im Bild fallen dabei weg)
+const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+function renderPhotos(){$('#photos').innerHTML=phs.map((p,i)=>`<div class="ph1"><img src="${p}" alt="Fangfoto ${i+1}"><button class="x" data-i="${i}" aria-label="Foto entfernen">×</button></div>`).join('')+
+  (phs.length<5?`<label for="phIn"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8FA3A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto</span></label>`:'');
+  $('#phCount').textContent=phs.length?phs.length+' von 5':'bis zu 5'}
+$('#photos').addEventListener('click',e=>{const b=e.target.closest('.x');if(b){phs.splice(+b.dataset.i,1);renderPhotos()}});
+$('#phIn').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,5-phs.length);e.target.value='';
+  for(const f of fs){try{phs.push(await shrink(f));renderPhotos()}catch(_){toast('Dieses Bild konnte nicht gelesen werden')}}});
+
+// Segmente
+$$('#relSeg,#visSeg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  if(s.id==='relSeg')rel=b.dataset.v==='1';else if(s.id==='visSeg')vis=b.dataset.v}));
+const setSeg=(id,v)=>$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+
+$('#fishGrid').innerHTML=Object.keys(F).map(k=>`<button class="ft" data-k="${k}" style="--c:var(--${k})">${svgFish(k)}${F[k].n}</button>`).join('');
+const setPick=k=>{pick=k;$$('.ft').forEach(x=>x.classList.toggle('on',x.dataset.k===k));$('#saveBtn').disabled=!k};
+$('#fishGrid').addEventListener('click',e=>{const b=e.target.closest('.ft');if(!b)return;setPick(b.dataset.k);buzz(10);
+  if(!editing&&!touched){wL.set(lastLen[pick]||DEF[pick]);showLen()}});
+
+function openCatch(c){
+  editing=c||null;touched=!!c;sel=new Set(c?c.lures:[]);phs=c?[...c.photos]:[];lenOff=c?!c.l:false;rel=c?c.rel:true;vis=c?c.vis:'private';
+  setPick(c?c.k:null);$('#cTitle').textContent=c?'Fang bearbeiten':'Was hast du gefangen?';$('#saveBtn').textContent=c?'Änderungen speichern':'Fang speichern';
+  setSeg('relSeg',rel?'1':'0');setSeg('visSeg',vis);$('#note').value=c?c.note:'';$('.more').open=!!(c&&(c.note||!c.rel||c.vis!=='private'));
+  const hasW=!!(c&&c.w);$('#wgtBox').classList.toggle('on',hasW);$('#wgtBtn').classList.toggle('on',hasW);$('#wgtBtn').textContent=hasW?'Gewicht ✓':'+ Gewicht';
+  closeLEdit();renderLures();renderPhotos();openS('#catchSheet');$('#catchSheet').scrollTop=0;
+  requestAnimationFrame(()=>{wL.set(c&&c.l?c.l:60);wK.set(hasW?Math.floor(c.w):0);wG.set(hasW?Math.round((c.w%1)*10)*100:0);showLen()});
+}
+$('#fab').addEventListener('click',()=>openCatch(null));
+$('#saveBtn').addEventListener('click',async()=>{if(!pick)return;
+  const w=$('#wgtBox').classList.contains('on')?(wK.get()+wG.get()/1000):0;
+  const rec={id:editing?editing.id:'c'+Date.now().toString(36),ts:editing?editing.ts:Date.now(),k:pick,l:lenOff?null:wL.get(),w:w||null,
+    lures:[...sel],photos:phs,rel,vis,note:$('#note').value.trim(),session:editing?editing.session:(live?live:null)};
+  if(!editing){rec.lures.forEach(n=>lures.use[n]=(lures.use[n]||0)+1);mSet('lures',lures)}
+  if(rec.l){lastLen[pick]=rec.l;mSet('lastLen',lastLen)}
+  catches=catches.filter(c=>c.id!==rec.id);catches.push(rec);catches.sort((a,b)=>b.ts-a.ts);
+  await dbPut(rec);freshId=rec.id;closeS();
+  if(!editing||rec.la==null)enrich(rec).then(()=>{renderList();renderMarkers();if(rec.la==null)toast('Ohne Standort gespeichert – Position kannst du im Fang nachtragen')});
+  $('#done').classList.add('on');buzz([15,40,15]);setTimeout(()=>$('#done').classList.remove('on'),700);
+  if(editing)toast('Fang aktualisiert');filter='alle';year=yOf(rec.ts);editing=null;
+  if(location.hash!=='#faenge')location.hash='faenge';renderFilter();renderList();show()});
+
+// ---------- Fang-Details ----------
+let detId=null;
+function openDetail(id){const c=catches.find(x=>x.id===id);if(!c)return;detId=id;$('#dConf').classList.remove('on');
+  const d=new Date(c.ts);
+  $('#detBody').innerHTML=(c.photos.length?`<div class="gal">${c.photos.map((p,i)=>`<img src="${p}" alt="Fangfoto ${i+1}">`).join('')}</div>`:'')+
+  `<div class="dhead"><div class="ico">${svgFish(c.k,col(c.k))}</div><div><h3 style="margin:0">${F[c.k].n}</h3><span class="muted" style="font-size:14px">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${hm(c.ts)} Uhr</span></div></div>
+  <div class="dgrid"><div class="stat"><div class="num">${c.l?c.l+' cm':'–'}</div><span>Länge</span></div><div class="stat"><div class="num">${c.w?kgTxt(c.w):'–'}</div><span>Gewicht</span></div>
+  <div class="stat" style="grid-column:span 2"><div class="num" style="font-size:17px">${c.lures.length?c.lures.map(esc).join(', '):'–'}</div><span>Köder</span></div>
+  <div class="stat"><div class="num" style="font-size:17px">${c.rel?'Ja':'Nein'}</div><span>Zurückgesetzt</span></div><div class="stat"><div class="num" style="font-size:17px">${c.vis==='friends'?'Freunde':'Nur ich'}</div><span>Sichtbar für</span></div></div>
+  ${c.note?`<div class="dnote">${esc(c.note)}</div>`:''}
+  ${c.wx?`<div class="wbox"><div class="stat"><div class="num">${Math.round(c.wx.temp)}°</div><span>Luft</span></div><div class="stat"><div class="num">${Math.round(c.wx.p)}</div><span>hPa, ${c.wx.trend}</span></div><div class="stat"><div class="num">${Math.round(c.wx.ws)} ${WX.dir(c.wx.wd)}</div><span>km/h Wind</span></div>
+   <div class="stat"><div class="num">${c.wx.cl}%</div><span>Bewölkung</span></div><div class="stat"><div class="num">${c.bi??'–'}</div><span>Beißindex</span></div><div class="stat"><div class="num" style="font-size:14px;white-space:normal;line-height:1.2">${c.moon||'–'}</div><span>Mond</span></div></div>`
+   :`<p class="sample">${c.wxPending?'Wetter wird nachgeladen, sobald Internet da ist.':'Kein Wetter gespeichert'+(c.la==null?' – es fehlt der Standort.':'.')}${c.moon?' Mond: '+c.moon+'.':''}</p>`}
+  ${c.spot&&spots.find(s=>s.id===c.spot)?`<p class="sample">Platz: <b style="color:var(--tx)">${esc(spots.find(s=>s.id===c.spot).n)}</b></p>`:''}
+  <div class="lbl" style="margin-top:14px">Position <span>${c.la!=null?'Pin ziehen zum Korrigieren':'auf die Karte tippen zum Setzen'}</span></div>
+  <div class="minimap"><div id="mini"></div></div>`;
+  openS('#detSheet');$('#detSheet').scrollTop=0;setTimeout(()=>initMini(c),280)}
+let mini=null;
+function initMini(c){if(!window.L)return;if(mini){mini.remove();mini=null}
+  const has=c.la!=null,ctr=has?[c.la,c.lo]:me?[me.la,me.lo]:spots[0]?[spots[0].la,spots[0].lo]:[51.1,10.4];
+  mini=L.map('mini',{zoomControl:false,attributionControl:false}).setView(ctr,has||me||spots[0]?14:5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(mini);
+  let mk=null;const put=(la,lo)=>{c.la=la;c.lo=lo;const s=nearSpot(la,lo);c.spot=s?s.id:null;
+    if(!mk){mk=L.marker([la,lo],{draggable:true,icon:divI('dotI','background:'+col(c.k)+';width:20px;height:20px',20)}).addTo(mini);mk.on('dragend',()=>{const p=mk.getLatLng();put(p.lat,p.lng)})}
+    dbPut(c);renderMarkers();if(!c.wx)enrich(c,{askPos:false}).then(()=>{renderList();if(detId===c.id&&c.wx)toast('Wetter zum Fang ergänzt')});else toast('Position gespeichert')};
+  if(has){mk=L.marker([c.la,c.lo],{draggable:true,icon:divI('dotI','background:'+col(c.k)+';width:20px;height:20px',20)}).addTo(mini);mk.on('dragend',()=>{const p=mk.getLatLng();put(p.lat,p.lng)})}
+  mini.on('click',e=>{if(!mk)put(e.latlng.lat,e.latlng.lng)})}
+$('#dEdit').addEventListener('click',()=>{const c=catches.find(x=>x.id===detId);closeS();setTimeout(()=>openCatch(c),180)});
+$('#dDel').addEventListener('click',()=>$('#dConf').classList.add('on'));
+$('#dNo').addEventListener('click',()=>$('#dConf').classList.remove('on'));
+$('#dYes').addEventListener('click',async()=>{await dbDel(detId).catch(()=>{});catches=catches.filter(c=>c.id!==detId);closeS();renderList();toast('Fang gelöscht')});
+
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){toast(b.dataset.soon)}});
+
+renderFilter();renderList();show();
+(async()=>{
+  try{DB=await idb()}catch(_){DB=null}
+  if(!DB){$('#store').textContent='Speichern ist in dieser Ansicht nicht möglich – Einträge gehen beim Neuladen verloren.';return}
+  try{catches=((await dbAll())||[]).sort((a,b)=>b.ts-a.ts);lures=(await mGet('lures'))||lures;lastLen=(await mGet('lastLen'))||{};spots=(await mGet('spots'))||[];me=(await mGet('me'))||null;sessions=(await mGet('sessions'))||[];live=(await mGet('live'))||null}catch(_){}
+  sessUI();renderFilter();renderList();renderSpots();
+  if(location.hash==='#prognose'||location.hash==='#plaetze')show();
+  retryPending();
+})();
+}
+</script>
+</body>
+</html>
