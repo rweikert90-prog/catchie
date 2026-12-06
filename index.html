@@ -21,9 +21,11 @@
    COLOUR+TYPE: Seewasser-Schwarz, Signal-Limette, Köder-Orange, Daten-Blau; Space Grotesk für Zahlen, Inter für Text
    LAYOUT: Handy-Spalte max. 440px, Kopf oben, Tab-Leiste unten mit großem Fang-Button */
 :root{color-scheme:dark;--bg:#0B1215;--sf:#141E22;--sf2:#1A262B;--ln:#22313A;--tx:#F2F5F4;--mu:#8FA3A8;--ac:#C6FF3D;--or:#FF7A1A;--bl:#3FB8FF;
---hecht:#4ADE80;--zander:#FACC15;--barsch:#FB923C;--rapfen:#93C5FD;--waller:#A78BFA;--sonst:#94A3B8}
+--hecht:#4ADE80;--zander:#FACC15;--barsch:#FB923C;--rapfen:#93C5FD;--waller:#A78BFA;--sonst:#94A3B8;--bar:rgba(11,18,21,.92);--out:#070C0E}
+:root[data-ui=light]{color-scheme:light;--bg:#F3F6F5;--sf:#FFFFFF;--sf2:#E8EEED;--ln:#D2DBDA;--tx:#0E1A1E;--mu:#55686D;--ac:#4F8A00;--or:#C85200;--bl:#0A72B8;
+--hecht:#15A34A;--zander:#B98900;--barsch:#E06A12;--rapfen:#2F74E0;--waller:#7C3AED;--sonst:#64748B;--bar:rgba(243,246,245,.94);--out:#DCE4E3}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#070C0E;color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0;background:var(--out);color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .num,h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:12px}
@@ -36,7 +38,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radiu
 <style>
 .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;
   box-shadow:0 0 0 1px var(--ln)}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(11,18,21,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bar);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
 .logo{display:flex;align-items:center;gap:9px;font:700 22px/1 "Space Grotesk";letter-spacing:-.01em}
 .logo small{display:block;font:500 11px/1.2 Inter;color:var(--mu);letter-spacing:0}
 .ava{width:44px;height:44px;border-radius:50%;background:var(--sf2);border:1px solid var(--ln);display:grid;place-items:center}
@@ -56,7 +58,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
     <div>Catchie<small>das digitale Fangbuch</small></div>
   </div>
   <button class="ava" id="profBtn" aria-label="Profil-Menü öffnen">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2F5F4" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
   </button>
 </header>
 
@@ -124,13 +126,13 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
   <div class="chips" id="filt"></div>
   <div id="list"></div>
   <div id="statsView" hidden></div>
-  <p class="sample" id="store">Deine Fänge werden auf diesem Gerät gespeichert. Standort und Wetter kommen in Schritt 3 und 4 dazu.</p>
+  <p class="sample" id="store">Deine Fänge liegen auf diesem Gerät – sichere sie ab und zu unter Profil → Einstellungen.</p>
 </section>
 
 <!-- PROGNOSE -->
 <style>
 .locs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
-.note2{display:none;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.35);color:#FFC59E;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}.note2.on{display:block}
+.note2{display:none;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.35);color:#FFC59E;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}.note2.on{display:block}:root[data-ui=light] .note2{color:#8A3A00}
 .note2 button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--or);color:#1A0E05;font-weight:600}
 .gauge{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 .ring{position:relative;width:150px;height:150px}
@@ -138,9 +140,9 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 .ring .val b{font:700 44px/1 "Space Grotesk";color:var(--ac)}.ring .val span{display:block;font-size:13px;color:var(--mu)}
 .word{font:700 26px/1.1 "Space Grotesk"}.why{font-size:14px;color:var(--mu);margin:6px 0 0}
-.hours{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:96px;margin:14px 0 6px}
-.hours i{display:block;border-radius:4px 4px 2px 2px;background:#2A3B44;min-height:3px}
-.hours i.top{background:var(--ac)}.hours i.now{outline:2px solid var(--tx);outline-offset:1px}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:96px;margin:14px 0 6px}
+.hours i{display:block;border-radius:4px 4px 2px 2px;background:var(--ln);min-height:3px}
+.hours i.top{background:var(--ac)}.hours i.nt{opacity:.5}.hours i.now{outline:2px solid var(--tx);outline-offset:1px}
 .hlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
 .best{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.best span{padding:6px 12px;border-radius:999px;background:rgba(198,255,61,.12);color:var(--ac);font:600 14px "Space Grotesk"}
 .wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -159,7 +161,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
   <div class="locs" id="locs"></div>
   <div class="note2" id="wxNote"></div>
   <div class="card gauge">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#22313A" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#C6FF3D" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 327"/></svg>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--ln)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" style="stroke:var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 327"/></svg>
       <div class="val"><div><b class="num" id="giV">–</b><span>von 100</span></div></div></div>
     <div><div class="word" id="giW">Lädt …</div><p class="why" id="giWhy">Beißindex für jetzt</p></div>
   </div>
@@ -167,7 +169,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
   <div class="card" style="margin-top:12px">
     <div class="ttl"><h3>Beste Zeiten</h3><div class="seg" id="daySeg"><button data-v="0" class="on">Heute</button><button data-v="1">Morgen</button></div></div>
     <div class="hours" id="hours"></div>
-    <div class="hlab"><span>6</span><span>10</span><span>14</span><span>18</span><span>21 Uhr</span></div>
+    <div class="hlab"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div><p class="sample" style="margin:6px 0 0">Blasse Balken = Nacht</p>
     <div class="best" id="best"></div>
   </div>
   <div class="wx">
@@ -227,21 +229,31 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 
 <!-- FREUNDE -->
 <style>
-.empty{text-align:center;padding:40px 10px}
-.empty h3{font-size:24px;margin:18px 0 6px}.empty p{color:var(--mu);margin:0 auto;max-width:300px}
-.soon{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:999px;background:rgba(198,255,61,.12);color:var(--ac);font-size:13px;font-weight:600}
+.fbox{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px}
+.fbox h3{margin:0 0 6px;font-size:18px}.fbox p{margin:0 0 10px;color:var(--mu);font-size:14px}
+.fin{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:17px Inter;padding:0 14px;margin-bottom:10px}
+.fin.code{font:700 26px "Space Grotesk";letter-spacing:.3em;text-align:center}
+.fbtn{width:100%;min-height:52px;border-radius:14px;background:var(--ac);color:#0B1215;font-weight:700;font-size:16px}
+.fbtn.sec{background:var(--sf2);color:var(--tx);border:1px solid var(--ln);font-weight:600}
+.fbtn:disabled{opacity:.5}
+.me{display:flex;align-items:center;gap:12px}.me .av{width:48px;height:48px;border-radius:50%;background:var(--ac);color:#0B1215;display:grid;place-items:center;font:700 20px "Space Grotesk";flex:none}
+.me b{display:block;font-size:17px}.me span{font-size:13px;color:var(--mu)}.me button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px;color:var(--mu)}
+.frow{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--ln)}.frow:last-child{border:0}
+.frow .av{width:38px;height:38px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font:700 15px "Space Grotesk";flex:none}
+.frow b{display:block;font-size:15px}.frow span{font-size:12px;color:var(--mu)}
+.frow .acts{margin-left:auto;display:flex;gap:6px}.frow .acts button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px}
+.frow .acts .y{background:var(--ac);color:#0B1215;border-color:var(--ac);font-weight:600}
+.addf{display:flex;gap:8px}.addf .fin{margin:0}.addf button{flex:none;min-height:50px;padding:0 16px;border-radius:12px;background:var(--ac);color:#0B1215;font-weight:700}
+.post{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.post img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sf2)}
+.post .pb{padding:12px 14px}.post .ph2{display:flex;align-items:center;gap:10px;margin-bottom:6px}.post .ph2 b{font-size:15px}.post .ph2 span{font-size:12px;color:var(--mu);margin-left:auto}
+.post .pf{display:flex;align-items:center;gap:12px}.post .pf .ico svg{width:60px;height:30px}.post .pf .l{margin-left:auto;font:700 24px "Space Grotesk"}
+.post .pm{font-size:13px;color:var(--mu);margin-top:4px}
+.petri{margin-top:10px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);font-size:14px}.petri.on{border-color:var(--ac);color:var(--ac);font-weight:600}
 </style>
 <section class="view" id="v-freunde">
-  <h2>Freunde</h2><p class="sub">Sehen, was deine Leute fangen</p>
-  <div class="card empty">
-    <svg width="180" height="110" viewBox="0 0 180 110" aria-hidden="true">
-      <circle cx="62" cy="40" r="20" fill="none" stroke="#8FA3A8" stroke-width="2.5"/><path d="M28 104c4-22 18-34 34-34s30 12 34 34" fill="none" stroke="#8FA3A8" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="120" cy="44" r="17" fill="none" stroke="#C6FF3D" stroke-width="2.5"/><path d="M92 104c4-18 15-28 28-28s24 10 28 28" fill="none" stroke="#C6FF3D" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>
-    <h3>Kommt bald</h3>
-    <p>Freunde einladen, Fänge im Feed sehen und Petri Heil geben. Deine Spots bleiben dabei privat.</p>
-    <span class="soon">Phase B · mit Login</span>
-  </div>
+  <h2>Freunde</h2><p class="sub">Sehen, was deine Leute fangen – deine Spots bleiben privat</p>
+  <div id="fRoot"></div>
 </section>
 
 </main>
@@ -249,7 +261,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 <!-- TAB-LEISTE -->
 <style>
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
-  padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:rgba(11,18,21,.96);backdrop-filter:blur(10px);border-top:1px solid var(--ln)}
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:var(--bar);backdrop-filter:blur(10px);border-top:1px solid var(--ln)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;font-size:12px;color:var(--mu)}
 .tab svg{stroke:currentColor}.tab.on{color:var(--ac)}
 .fab{justify-self:center;width:66px;height:66px;margin-top:-30px;border-radius:50%;background:var(--ac);color:#0B1215;display:grid;place-items:center;
@@ -319,13 +331,20 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .seg{display:flex;background:var(--sf2);border-radius:12px;padding:3px}
 .seg button{min-height:40px;padding:0 14px;border-radius:9px;font-size:14px;color:var(--mu)}
 .seg button.on{background:var(--ln);color:var(--tx)}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mic{width:52px;height:52px;border-radius:50%;flex:none;background:var(--sf2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--ac)}
+.mic.rec{background:var(--or);color:#1A0E05;border-color:var(--or);animation:pulse 1.2s infinite}
+.when{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:38px;padding:0 12px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);font-size:14px;color:var(--tx)}
+.when small{color:var(--mu);margin-left:4px}.when.set{border-color:var(--ac)}
+.tbox{grid-template-columns:2fr 1fr 1fr}.tbox .wheel div{font-size:18px}.tbox .wheel div.sel{font-size:20px}
+#subList{margin:-4px 0 4px}
 .foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--sf);padding:10px 0 4px;margin-top:8px}
 .save{width:100%;min-height:58px;border-radius:16px;background:var(--ac);color:#0B1215;font-weight:700;font-size:17px;transition:opacity .2s}
 .save:disabled{opacity:.35;cursor:default}
 .menu button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border-bottom:1px solid var(--ln);text-align:left;font-size:16px}
 .menu button span{margin-left:auto;color:var(--mu);font-size:13px}
 .menu i{width:36px;height:36px;border-radius:10px;background:var(--sf2);display:grid;place-items:center;font-style:normal}
-.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);z-index:10;background:var(--tx);color:#0B1215;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);z-index:40;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .done{position:fixed;inset:0;z-index:11;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
 .done.on{opacity:1}
@@ -334,8 +353,12 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="catchSheet" role="dialog" aria-label="Fang eintragen">
   <div class="grab"></div>
-  <h3 id="cTitle">Was hast du gefangen?</h3><p class="sub" style="margin:0">Umriss antippen</p>
+  <div class="chead"><div><h3 id="cTitle">Was hast du gefangen?</h3><p class="sub" style="margin:0">Umriss antippen<span id="micHint"> oder per Sprache</span></p></div>
+    <button class="mic" id="micBtn" aria-label="Fang per Sprache eintragen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <button class="when" id="tBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tLbl">Jetzt</span><small>ändern</small></button>
+  <div class="wgt tbox" id="tBox"><div class="wwrap"><div class="wheel" id="wDay" aria-label="Tag"></div></div><div class="wwrap"><div class="wheel" id="wH" aria-label="Stunde"></div><span class="u">h</span></div><div class="wwrap"><div class="wheel" id="wMi" aria-label="Minute"></div><span class="u">min</span></div></div>
   <div class="fish" id="fishGrid"></div>
+  <div class="lures" id="subList" hidden></div>
 
   <div class="lbl">Größe <span>scrollen wie beim Wecker</span></div>
   <div class="sizebox">
@@ -388,10 +411,10 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 <div class="sheet menu" id="profSheet" role="dialog" aria-label="Profil-Menü">
   <div class="grab"></div>
   <h3 style="margin-bottom:8px">Profil</h3>
-  <button data-soon="Profil kommt mit dem Login in Phase B"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i>Mein Profil<span>Phase B</span></button>
-  <button data-soon="Schonzeiten und Mindestmaße kommen in Schritt 5"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Schonzeiten und Mindestmaße<span>Schritt 5</span></button>
+  <button id="mProf"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i>Mein Profil &amp; Freunde<span></span></button>
+  <button id="mReg"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Schonzeiten und Mindestmaße<span></span></button>
   <button id="openGames"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4M16 11.5h.01M18 13.5h.01"/></svg></i>Minispiele<span>4 Spiele</span></button>
-  <button data-soon="Einstellungen kommen später"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i>Einstellungen<span>später</span></button>
+  <button id="mSet"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i>Einstellungen<span></span></button>
 </div>
 <div class="sheet" id="spotSheet" role="dialog" aria-label="Platz speichern">
   <div class="grab"></div>
@@ -449,6 +472,44 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
       <div class="gov" id="gOv"><div class="in" id="gOvIn"></div></div>
     </div>
   </div>
+</div>
+<style>
+.sgrp{padding:14px 0;border-bottom:1px solid var(--ln)}
+.sgrp .lbl{margin:0 0 10px}
+.sbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:14px;border:1px solid var(--ln);background:var(--sf2);font-weight:600;font-size:15px;margin-top:8px;cursor:pointer;color:var(--tx)}
+.sbtn.danger{color:#FF8A80;margin-top:16px}
+.sel{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:16px Inter;padding:0 12px}
+.ok{color:var(--ac)}.warn{color:var(--or)}
+.rrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.rrow .ico svg{width:56px;height:28px}
+.rrow b{display:block;font-size:16px}.rrow span{display:block;font-size:13px;color:var(--mu)}
+.rrow .nt2{font-size:12px;color:var(--mu);margin-top:2px}
+.pill{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;text-align:center}
+.pill.open{background:rgba(198,255,61,.14);color:var(--ac)}.pill.closed{background:rgba(255,122,26,.16);color:var(--or)}.pill.unk{background:var(--sf2);color:var(--mu)}
+</style>
+<div class="sheet" id="setSheet" role="dialog" aria-label="Einstellungen">
+  <div class="grab"></div>
+  <h3>Einstellungen</h3>
+  <div class="sgrp"><div class="lbl">Darstellung</div><div class="seg" id="thSeg"><button data-v="auto">Automatisch</button><button data-v="dark">Dunkel</button><button data-v="light">Hell</button></div>
+    <p class="sample">„Hell“ ist bei praller Sonne besser lesbar.</p></div>
+  <div class="sgrp"><div class="lbl">Daten sichern <span id="persist"></span></div>
+    <p class="sample" style="margin:0">Deine Fänge, Fotos und Plätze liegen nur auf diesem Gerät. Lade ab und zu eine Sicherung herunter, z. B. in iCloud oder Google Drive.</p>
+    <button class="sbtn" id="bkDown">Sicherung herunterladen</button>
+    <label class="sbtn" for="bkIn">Sicherung wiederherstellen</label><input type="file" id="bkIn" accept=".json,application/json" hidden>
+    <button class="sbtn" id="csvDown">Fänge als Tabelle (CSV für Excel)</button></div>
+  <div class="sgrp"><div class="lbl">Region für Schonzeiten</div><select class="sel" id="regSel" aria-label="Region"></select></div>
+  <div class="sgrp"><div class="lbl">Angelerlaubnis Niederlande</div><div class="seg" id="passSeg"><button data-v="none">Keine</button><button data-v="vispas">VISpas</button><button data-v="klein">Kleine VISpas</button></div></div>
+  <div class="sgrp"><div class="lbl">Über Catchie</div><p class="sample" style="margin:0">Version 1.0 (Phase A) · Wetter: Open-Meteo.com · Karte: © OpenStreetMap-Mitwirkende, Satellit: Esri · Schonzeiten: heutedirekt.de, blinker.de und Landesverordnungen – ohne Gewähr.</p></div>
+  <button class="sbtn danger" id="wipe">Alle Daten auf diesem Gerät löschen</button>
+  <div class="confirm" id="wipeConf">Wirklich alle Fänge, Fotos, Plätze und Rekorde auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen – lade vorher eine Sicherung herunter.<div><button id="wipeNo">Abbrechen</button><button class="yes" id="wipeYes">Alles löschen</button></div></div>
+</div>
+<div class="sheet" id="regSheet" role="dialog" aria-label="Schonzeiten und Mindestmaße">
+  <div class="grab"></div>
+  <h3>Schonzeiten und Mindestmaße</h3><p class="sub" style="margin:0 0 10px" id="regSub">Region wird ermittelt …</p>
+  <select class="sel" id="regPick" aria-label="Region wählen"></select>
+  <div id="regList"></div>
+  <a class="navl" id="visLink" hidden href="https://www.visplanner.nl/" target="_blank" rel="noopener">Gewässer prüfen im VISplanner</a>
+  <p class="sample" id="regSrc"></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="done" id="done"><div><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#0B1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div></div>
@@ -522,7 +583,7 @@ function renderList(){
   let h='',last='';
   L.forEach(c=>{const dl=dayLbl(c.ts);if(dl!==last){h+=`<div class="day">${dl}</div>`;last=dl}
     const meta=[c.lures.length?c.lures.map(esc).join(', '):'Köder –',hm(c.ts),c.wx?Math.round(c.wx.p)+' hPa':'',kgTxt(c.w)].filter(Boolean).join(' · ');
-    h+=`<button class="catch${c.id===freshId?' new':''}" data-id="${c.id}"><div class="ico">${c.photos.length?`<img src="${c.photos[0]}" alt=""><i class="badge" style="background:var(--${c.k})"></i>`:svgFish(c.k,col(c.k))}</div><div><b>${F[c.k].n}</b><div class="meta">${meta}</div></div><div class="len">${c.l?c.l+'<small>cm</small>':'–<small>ohne Maß</small>'}</div></button>`});
+    h+=`<button class="catch${c.id===freshId?' new':''}" data-id="${c.id}"><div class="ico">${c.photos.length?`<img src="${c.photos[0]}" alt=""><i class="badge" style="background:var(--${c.k})"></i>`:svgFish(c.k,col(c.k))}</div><div><b>${esc(fname(c))}</b><div class="meta">${meta}</div></div><div class="len">${c.l?c.l+'<small>cm</small>':'–<small>ohne Maß</small>'}</div></button>`});
   $('#list').innerHTML=h||`<div class="card muted" style="text-align:center">Keine ${filter==='alle'?'Fänge':F[filter].n+'-Fänge'} in ${year}.</div>`;
 }
 function yearSessions(y=year){return sessions.filter(s=>yOf(s.s)===y).concat(live&&yOf(live)===y?[{s:live,e:Date.now(),live:1}]:[])}
@@ -620,15 +681,15 @@ const WX={
   dir:g=>['N','NO','O','SO','S','SW','W','NW'][Math.round(((g%360)+360)%360/45)%8],
   // Beißindex 0–100 je Stunde: Luftdruck-Trend 30 %, Solunar 25 %, Dämmerung 20 %, Bewölkung 15 %, Wind 10 %
   bite(w,i,ev){const t=w.t[i],d=w.p[i]-w.p[Math.max(0,i-3)];
-    let P=d<-3?.6:d<=-0.5?1:d<0.5?.75:d<=2?.45:.25;if(w.p[i]>1025)P*=.85;
+    let P=d<-3?.45:d<=-0.5?1:d<0.5?.55:d<=2?.3:.15;if(w.p[i]>1025)P*=.85;
     const near=(k,win)=>ev.some(e=>e.k===k&&Math.abs(e.t-t)<=win);
     const major=near('transit',36e5*1.25)||near('nadir',36e5*1.25),minor=near('moonrise',36e5*.75)||near('moonset',36e5*.75);
     const ph=AS.illum(t).phase,strong=ph<.08||ph>.92||Math.abs(ph-.5)<.08;
-    let S=major?1:minor?.75:.4;if(strong)S=Math.min(1,S+.15);
+    let S=major?1:minor?.7:.25;if(strong)S=Math.min(1,S+.15);
     const dr=Math.min(...ev.filter(e=>e.k==='sunrise'||e.k==='sunset').map(e=>Math.abs(e.t-t)),9e9);
     const sunUp=(()=>{const r=ev.filter(e=>e.k==='sunrise'&&e.t<=t).pop(),s=ev.filter(e=>e.k==='sunset'&&e.t<=t).pop();return r&&(!s||r.t>s.t)})();
-    const D=dr<=36e5?1:dr<=72e5?.7:sunUp?.4:.3;
-    const C=.4+.6*Math.min(100,w.cl[i])/100;
+    const D=dr<=36e5?1:dr<=72e5?.6:sunUp?.3:.35;
+    const C=.3+.7*Math.min(100,w.cl[i])/100;
     const ws=w.ws[i],Wd=ws<5?.6:ws<=20?1:ws<=35?.6:.2;
     const v=Math.round(100*(.30*P+.25*S+.20*D+.15*C+.10*Wd));
     const why=[];
@@ -639,9 +700,9 @@ const WX={
     if(w.cl[i]>=70)why.push('bedeckt');else if(w.cl[i]<=20)why.push('klarer Himmel');
     if(ws>35)why.push('Sturm');else if(ws<5)why.push('kaum Wind');
     return{v,why}},
-  word:v=>v>=75?'Top':v>=55?'Gut':v>=35?'Mäßig':'Schlecht',
+  word:v=>v>=80?'Top':v>=60?'Gut':v>=40?'Mäßig':'Schlecht',
   // beste zusammenhängende Zeitfenster eines Tages (Stunden mit Index ≥ 60, sonst die besten 2 h)
-  windows(list){const g=[];let cur=null;const thr=Math.max(60,Math.max(...list.map(x=>x.v))-8);list.forEach(x=>{if(x.v>=thr){if(cur&&x.t-cur.e<=36e5){cur.e=x.t;cur.m=Math.max(cur.m,x.v)}else{cur={s:x.t,e:x.t,m:x.v};g.push(cur)}}});
+  windows(list){const g=[];let cur=null;const thr=Math.max(55,Math.max(...list.map(x=>x.v))-8);list.forEach(x=>{if(x.v>=thr){if(cur&&x.t-cur.e<=36e5){cur.e=x.t;cur.m=Math.max(cur.m,x.v)}else{cur={s:x.t,e:x.t,m:x.v};g.push(cur)}}});
     if(!g.length&&list.length){const b=list.reduce((a,c)=>c.v>a.v?c:a);g.push({s:b.t,e:b.t,m:b.v})}return g.sort((a,b)=>b.m-a.m).slice(0,3).sort((a,b)=>a.s-b.s)}
 };
 // ---------- Standort ----------
@@ -684,7 +745,7 @@ async function renderPrognose(){
   note(w.stale?`Offline – Prognose vom ${new Date(w.at).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} Uhr.`:'');
   wxNow=w;curLL={la,lo};if(hist&&hist.key!==la.toFixed(2)+lo.toFixed(2)){hist=null;if(prRange)getHist(la,lo).then(h=>{hist=h?Object.assign(h,{key:la.toFixed(2)+lo.toFixed(2)}):null;drawP()})}evNow=evFor(w,la,lo);biNow=w.t.map((_,i)=>WX.bite(w,i,evNow));
   const i=WX.idx(w,Date.now()),b=biNow[i],tr=WX.trend(w,i);
-  $('#giV').textContent=b.v;$('#gTip').classList.toggle('on',b.v<30);$('#giW').textContent=WX.word(b.v);$('#giWhy').textContent=b.why.join(', ')+'.';
+  $('#giV').textContent=b.v;$('#gTip').classList.toggle('on',b.v<40);$('#giW').textContent=WX.word(b.v);$('#giWhy').textContent=b.why.join(', ')+'.';
   const arc=$('#arc');arc.style.transition='none';arc.setAttribute('stroke-dasharray','0 327');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dasharray .9s ease';arc.setAttribute('stroke-dasharray',(3.27*b.v).toFixed(0)+' 327')}));
   $('#wT').textContent=Math.round(w.temp[i])+'°';
@@ -694,7 +755,7 @@ async function renderPrognose(){
   // 7 Tage
   const d0=new Date();d0.setHours(0,0,0,0);let dh='';
   for(let k=0;k<7;k++){const a=d0.getTime()+k*864e5,e=a+864e5,ix=w.t.map((t,j)=>t>=a&&t<e?j:-1).filter(j=>j>=0);if(!ix.length)continue;
-    const tmp=ix.map(j=>w.temp[j]),bs=ix.filter(j=>hh(w.t[j])>=5&&hh(w.t[j])<=22).map(j=>biNow[j].v),mx=Math.max(...bs);
+    const tmp=ix.map(j=>w.temp[j]),bs=ix.map(j=>biNow[j].v),mx=Math.max(...bs);
     const lab=k===0?'Heute':k===1?'Morgen':new Date(a).toLocaleDateString('de-DE',{weekday:'short',day:'numeric'});
     dh+=`<div class="d"><b>${lab}</b><div class="tr"><i style="width:${mx}%"></i></div><span class="t">${Math.round(Math.min(...tmp))}–${Math.round(Math.max(...tmp))}°</span><span class="pi">${mx}</span></div>`}
   $('#days').innerHTML=dh;
@@ -707,9 +768,10 @@ async function renderPrognose(){
    <div class="stat"><div class="num">${nz?tHM(nz.t):'–'}</div><span>nächste Major-Phase (Mond ${nz&&nz.k==='transit'?'im Zenit':'im Nadir'})</span></div>`;
 }
 function renderDay(){const w=wxNow;if(!w)return;const d0=new Date();d0.setHours(0,0,0,0);const a=d0.getTime()+day*864e5;
-  const L=[];for(let h=6;h<=21;h++){const t=a+h*36e5,j=WX.idx(w,t);if(Math.abs(w.t[j]-t)<36e5)L.push({t,v:biNow[j].v})}
+  const L=[];for(let h=0;h<=23;h++){const t=a+h*36e5,j=WX.idx(w,t);if(Math.abs(w.t[j]-t)<36e5)L.push({t,v:biNow[j].v})}
+  const sr=evNow.find(e=>e.k==='sunrise'&&e.t>=a&&e.t<a+864e5),ss=evNow.find(e=>e.k==='sunset'&&e.t>=a&&e.t<a+864e5),night=t=>!sr||!ss||t+18e5<sr.t||t+18e5>ss.t;
   const win=WX.windows(L),thr=Math.max(60,Math.max(...L.map(x=>x.v))-8),nowH=day===0?new Date().getHours():-1;
-  $('#hours').innerHTML=L.map(x=>`<i class="${x.v>=thr?'top':''}${hh(x.t)===nowH?' now':''}" style="height:${x.v}%" title="${hh(x.t)} Uhr: ${x.v}"></i>`).join('');
+  $('#hours').innerHTML=L.map(x=>`<i class="${x.v>=thr?'top':''}${night(x.t)?' nt':''}${hh(x.t)===nowH?' now':''}" style="height:${x.v}%" title="${hh(x.t)} Uhr: ${x.v}"></i>`).join('');
   $('#best').innerHTML=win.map(x=>`<span>${hh(x.s)}–${hh(x.e)+1} Uhr · ${x.m}</span>`).join('')}
 let prRange=0,curLL=null,hist=null;
 async function getHist(la,lo){const key='hist:'+la.toFixed(2)+','+lo.toFixed(2),c=await mGet(key).catch(()=>null);
@@ -728,7 +790,7 @@ function drawHist(){const W=press.clientWidth,H=press.clientHeight;if(!W)return;
   const d=pts.map((j,k)=>(k?'L':'M')+x(hist.t[j]).toFixed(1)+' '+y(hist.p[j]).toFixed(1)).join(' ');
   const nT=prRange===7?7:prRange===30?5:6;let ticks='';for(let k=0;k<=nT;k++){const t=a+(now-a)*k/nT,xx=x(t);ticks+=`<line x1="${xx}" x2="${xx}" y1="10" y2="${H-20}" stroke="#22313A"/><text x="${Math.min(W-20,Math.max(16,xx))}" y="${H-4}" text-anchor="middle" fill="#8FA3A8" font-size="11" font-family="Inter">${new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}</text>`}
   const cs=catches.filter(c=>c.wx&&c.ts>=a&&c.ts<=now&&(!curLL||c.la==null||dist(c.la,c.lo,curLL.la,curLL.lo)<50000));
-  const dots=cs.map(c=>`<circle cx="${x(c.ts).toFixed(1)}" cy="${y(c.wx.p).toFixed(1)}" r="5" fill="${col(c.k)}" stroke="#0B1215" stroke-width="2"><title>${F[c.k].n} ${c.l?c.l+' cm':''} · ${Math.round(c.wx.p)} hPa</title></circle>`).join('');
+  const dots=cs.map(c=>`<circle cx="${x(c.ts).toFixed(1)}" cy="${y(c.wx.p).toFixed(1)}" r="5" fill="${col(c.k)}" stroke="#0B1215" stroke-width="2"><title>${esc(fname(c))} ${c.l?c.l+' cm':''} · ${Math.round(c.wx.p)} hPa</title></circle>`).join('');
   const yl=v=>`<text x="12" y="${y(v)-4}" text-anchor="start" fill="#8FA3A8" font-size="11" font-family="Inter">${Math.round(v)}</text><line x1="8" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#22313A" stroke-dasharray="2 4"/>`;
   press.innerHTML=ticks+yl(mx)+yl(mn)+`<path d="${d}" fill="none" stroke="#3FB8FF" stroke-width="${prRange>30?1.6:2.2}" stroke-linejoin="round"/>`+dots;
   const avg=ps.reduce((s,v)=>s+v,0)/ps.length;
@@ -802,7 +864,8 @@ function openSpot(id){const s=spots.find(x=>x.id===id);if(!s)return;sdId=id;$('#
    <div class="dgrid" style="margin-top:14px"><div class="stat"><div class="num">${cs.length}</div><span>Fänge hier</span></div><div class="stat"><div class="num">${big?big.l+' cm':'–'}</div><span>${big?bigName(big.k):'Größter Fisch'}</span></div>
    <div class="stat" style="grid-column:span 2"><div class="num" style="font-size:16px">${tl||'–'}</div><span>beste Köder hier</span></div></div>
    ${s.note?`<div class="dnote">${esc(s.note)}</div>`:''}
-   <button class="navl" style="width:100%;border:1px solid var(--ac);color:var(--ac)" id="sdProg">Prognose für diesen Platz</button>`;
+   <button class="navl" style="width:100%;border:1px solid var(--ac);color:var(--ac)" id="sdProg">Prognose für diesen Platz</button>
+   ${s.la>50.7&&s.la<53.7&&s.lo>3.2&&s.lo<7.25&&!(s.lo>6.1&&s.la<51.85)&&!(s.lo>6.8&&s.la<52.4)?`<a class="navl" href="https://www.visplanner.nl/" target="_blank" rel="noopener">Angelerlaubnis prüfen (VISplanner)${settings.pass==='none'?' – du hast keinen VISpas hinterlegt':''}</a>`:''}`;
   $('#sdNav').href=`https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}`;
   openS('#spotDet');$('#sdProg').addEventListener('click',()=>{loc=s.id;closeS();location.hash='prognose';show()})}
 $('#sdEdit').addEventListener('click',()=>{const s=spots.find(x=>x.id===sdId);closeS();setTimeout(()=>openSpotForm(s),180)});
@@ -958,11 +1021,174 @@ addEventListener('keydown',e=>{if(!GM.cur||!GM.run)return;const g=GAMES[GM.cur];
 addEventListener('keyup',e=>{if(GM.cur&&GM.run&&e.key===' '){const g=GAMES[GM.cur];g.up&&g.up(GM.s,GM.W/2,GM.H/2)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&GM.run){GM.run=false;cancelAnimationFrame(GM.raf);ov(`<h3>Pause</h3><button class="go" id="gRes">Weiter</button>`);$('#gRes').addEventListener('click',()=>{$('#gOv').classList.remove('on');GM.run=true;GM.last=performance.now();GM.raf=requestAnimationFrame(loop)})}});
 
+// ---------- Schonzeiten & Mindestmaße (Stand: Hecht/Zander/Barsch 30.09.2026 laut heutedirekt.de; Rapfen/Wels laut blinker.de bzw. Landesverordnung) ----------
+// Format je Art: [von, bis, Mindestmaß, Hinweis]; von='ganz' = ganzjährig geschont; null = keine Schonzeit; Mindestmaß null = keins; Eintrag undefined = keine Angabe
+const REG={
+ bw:{n:'Baden-Württemberg',hecht:['15.02','15.05','50'],zander:['01.04','15.05','45','Main: 01.02.–30.04., 50 cm · Bodensee-Obersee: 01.04.–31.05., 40 cm'],barsch:[null,null,null,'Bodensee-Obersee: 20.04.–10.05.'],rapfen:['01.03','31.05','40','nur im Donau-Gewässersystem']},
+ by:{n:'Bayern',hecht:['15.02','30.04','50'],zander:['15.02','30.04','50'],barsch:[null,null,null],rapfen:['01.03','30.04','40','Donau und Rhein'],waller:[null,null,null]},
+ be:{n:'Berlin',hecht:['01.01','30.04','45'],zander:['01.01','31.05','45'],barsch:[null,null,null],rapfen:['01.04','30.06','40'],waller:[null,null,'75']},
+ bb:{n:'Brandenburg',hecht:['01.02','31.03','45','gilt für die Handangel'],zander:['01.04','31.05','45'],barsch:[null,null,null],rapfen:['01.04','30.06','40'],waller:[null,null,null]},
+ hb:{n:'Bremen',hecht:['01.02','15.05','60'],zander:['01.02','15.05','40'],barsch:['01.02','15.05','15'],rapfen:[null,null,'50–70','Entnahmefenster']},
+ hh:{n:'Hamburg',hecht:['01.02','31.05','45–75','Entnahmefenster'],zander:['01.02','31.05','45–75','Entnahmefenster, max. 2/Tag; in der Schonzeit kein Kunstköder/toter Köderfisch (Ausnahmen u. a. fließende Elbe)'],barsch:[null,null,'10–35','Entnahmefenster'],rapfen:[null,null,'50–70','Entnahmefenster, 1/Tag'],waller:[null,null,null]},
+ he:{n:'Hessen',hecht:['01.02','15.04','50–90','Entnahmefenster'],zander:[null,null,'50'],barsch:[null,null,null]},
+ mv:{n:'Mecklenburg-Vorpommern',hecht:[null,null,'45','Küste: Entnahmefenster 60–90 cm, 1 Hecht/Tag'],zander:[null,null,'45','Küste: 23.04.–22.05.'],barsch:[null,null,'17','Küste: 20 cm'],rapfen:[null,null,'35'],waller:['01.05','30.06','70']},
+ ni:{n:'Niedersachsen',hecht:['01.02','15.04','40'],zander:['15.03','30.04','35','Küste: 15.03.–15.05., 40 cm'],barsch:[null,null,null],rapfen:['ganz',null,'40','Binnengewässer'],waller:[null,null,'50']},
+ nw:{n:'Nordrhein-Westfalen',hecht:['15.02','30.04','45'],zander:['01.04','31.05','40'],barsch:[null,null,null]},
+ rp:{n:'Rheinland-Pfalz',hecht:['01.02','31.05','50'],zander:['15.03','15.05','45','Lahn: 01.04.–31.05.'],barsch:[null,null,null],rapfen:[null,null,null],waller:[null,null,null,'teils Winter-/Frühjahrsschonzeiten – Gewässerordnung prüfen']},
+ sl:{n:'Saarland',hecht:['15.02','31.05','50'],zander:['15.02','31.05','45','Zurücksetzen maßiger Fische laut Quelle untersagt'],barsch:[null,null,null],waller:[null,null,null]},
+ sn:{n:'Sachsen',hecht:['01.02','30.04','50'],zander:['01.02','31.05','50'],barsch:[null,null,null],rapfen:['01.01','31.05','40']},
+ st:{n:'Sachsen-Anhalt',hecht:['15.02','30.04','50'],zander:['15.02','31.05','50'],barsch:[null,null,null],rapfen:[null,null,'40']},
+ sh:{n:'Schleswig-Holstein',hecht:['15.02','15.04','45'],zander:['15.03','15.05','45','Küste: 15.02.–15.05., 40 cm'],barsch:[null,null,null]},
+ th:{n:'Thüringen',hecht:['15.02','30.04','50'],zander:['01.04','31.05','45'],barsch:[null,null,null],rapfen:['ganz',null,null],waller:[null,null,'50']},
+ nl:{n:'Niederlande',hecht:['01.03','lsm',null,'In der Schonzeit sofort zurücksetzen'],zander:['01.04','lsm','42'],barsch:['01.04','lsm',null],
+   note:'Zusätzlich gilt vom 1. April bis zum letzten Samstag im Mai ein Verbot für Kunstköder und toten Köderfisch; mit dem VISpas gelten außerdem die Regeln des jeweiligen Gewässers (VISplanner).'}
+};
+const STATE2REG={'Baden-Württemberg':'bw','Bayern':'by','Berlin':'be','Brandenburg':'bb','Bremen':'hb','Freie Hansestadt Bremen':'hb','Hamburg':'hh','Hessen':'he','Mecklenburg-Vorpommern':'mv','Niedersachsen':'ni','Nordrhein-Westfalen':'nw','Rheinland-Pfalz':'rp','Saarland':'sl','Sachsen':'sn','Sachsen-Anhalt':'st','Schleswig-Holstein':'sh','Thüringen':'th'};
+const lastSatMay=y=>{const d=new Date(y,4,31);while(d.getDay()!==6)d.setDate(d.getDate()-1);return d};
+const dmy=(s,y)=>{if(s==='lsm')return lastSatMay(y);const[d,m]=s.split('.').map(Number);return new Date(y,m-1,d)};
+const fmtD=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.';
+function regStatus(e){if(!e)return{c:'unk',t:'keine Angabe'};
+  if(e[0]==='ganz')return{c:'closed',t:'ganzjährig geschont'};if(!e[0])return{c:'open',t:'offen'};
+  const n=new Date();n.setHours(12,0,0,0);const y=n.getFullYear();let a=dmy(e[0],y),b=dmy(e[1],y);b.setHours(23,59);
+  if(b<a){if(n>=a)b=dmy(e[1],y+1);else a=dmy(e[0],y-1)}
+  return n>=a&&n<=b?{c:'closed',t:'Schonzeit bis '+fmtD(b)}:{c:'open',t:'offen'}}
+function schonTxt(e){if(!e)return'keine Angabe – Verordnung prüfen';if(e[0]==='ganz')return'ganzjährig geschont';if(!e[0])return'keine Schonzeit';const y=new Date().getFullYear();return fmtD(dmy(e[0],y))+'–'+fmtD(dmy(e[1],y))}
+let settings={theme:'auto',pass:'none',region:'auto'},regAuto=null;
+async function detectRegion(){if(settings.region!=='auto')return settings.region;
+  const p=me||await getPos(8000);if(!p)return(await mGet('lastRegion'))||null;
+  const key='geo:'+p.la.toFixed(2)+','+p.lo.toFixed(2);let g=await mGet(key).catch(()=>null);
+  if(!g){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.la}&lon=${p.lo}&zoom=5&accept-language=de`);const j=await r.json();g={cc:(j.address&&j.address.country_code)||'',st:(j.address&&j.address.state)||''};mSet(key,g)}catch(_){}}
+  let code=null;if(g){if(g.cc==='nl')code='nl';else if(g.cc==='de')code=STATE2REG[g.st]||null}
+  if(code)mSet('lastRegion',code);return code||(await mGet('lastRegion'))||null}
+const regOpts=(sel,withAuto)=>(withAuto?`<option value="auto"${sel==='auto'?' selected':''}>Automatisch per GPS</option>`:'')+Object.entries(REG).map(([k,r])=>`<option value="${k}"${sel===k?' selected':''}>${r.n}</option>`).join('');
+async function openReg(){openS('#regSheet');$('#regSub').textContent='Region wird ermittelt …';const code=await detectRegion();regAuto=code;renderReg(code||'by',!code)}
+function renderReg(code,guess){const r=REG[code];$('#regPick').innerHTML=regOpts(code,false);
+  $('#regSub').textContent=guess?'Standort unbekannt – bitte Region wählen':(settings.region==='auto'?'Automatisch ermittelt: ':'Gewählt: ')+r.n;
+  const ks=['hecht','zander','barsch','rapfen','waller'];
+  $('#regList').innerHTML=ks.map(k=>{const e=r[k],st=regStatus(e),mm=e?(e[2]?e[2]+' cm':'kein Mindestmaß'):'';
+    return`<div class="rrow"><div class="ico">${svgFish(k,col(k))}</div><div><b>${k==='waller'?'Waller (Wels)':F[k].n}</b><span>${schonTxt(e)}${mm?' · '+mm:''}</span>${e&&e[3]?`<div class="nt2">${esc(e[3])}</div>`:''}</div><span class="pill ${st.c}">${st.t}</span></div>`}).join('')+
+    (r.note?`<p class="sample">${esc(r.note)}</p>`:'');
+  $('#visLink').hidden=code!=='nl';
+  $('#regSrc').textContent='Quellen: Hecht, Zander, Barsch laut heutedirekt.de (geprüft an den Landesverordnungen, Stand 30.09.2026); Rapfen und Wels laut blinker.de bzw. Landesverordnung (Stand 2026). Werte für Binnengewässer. Verbindlich sind die Landesfischereiverordnung und die Gewässerordnung deines Erlaubnisscheins – sie kann strenger sein.'}
+$('#regPick').addEventListener('change',e=>renderReg(e.target.value,false));
+
+// ---------- Einstellungen ----------
+const mq=matchMedia('(prefers-color-scheme: light)');
+function applyTheme(){const t=settings.theme==='auto'?(mq.matches?'light':'dark'):settings.theme;document.documentElement.dataset.ui=t;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#F3F6F5':'#0B1215';if(wxNow)drawP()}
+mq.addEventListener&&mq.addEventListener('change',applyTheme);
+function openSettings(){setSeg('thSeg',settings.theme);setSeg('passSeg',settings.pass);$('#regSel').innerHTML=regOpts(settings.region,true);$('#wipeConf').classList.remove('on');openS('#setSheet');showPersist()}
+$('#thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.v;setSeg('thSeg',settings.theme);mSet('settings',settings);applyTheme()});
+$('#passSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.pass=b.dataset.v;setSeg('passSeg',settings.pass);mSet('settings',settings)});
+$('#regSel').addEventListener('change',e=>{settings.region=e.target.value;mSet('settings',settings);toast('Region gespeichert')});
+async function askPersist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(_){}}
+async function showPersist(){let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;t=p?'<span class="ok">dauerhaft geschützt</span>':'<span class="warn">Schutz nicht garantiert</span>'}catch(_){}$('#persist').innerHTML=t}
+function dl(name,blob){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(_){toast('Download hier nicht möglich')}}
+const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('#bkDown').addEventListener('click',()=>{const data={app:'catchie',v:1,at:Date.now(),catches,spots,lures,lastLen,sessions,scores:GM.best,settings};
+  dl('catchie-sicherung-'+stamp()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'}));mSet('lastBackup',Date.now());toast('Sicherung erstellt')});
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='catchie')throw 0;
+    const byId=new Map(catches.map(c=>[c.id,c]));(d.catches||[]).forEach(c=>byId.set(c.id,c));catches=[...byId.values()].sort((a,b)=>b.ts-a.ts);for(const c of d.catches||[])await dbPut(c);
+    const sp=new Map(spots.map(s=>[s.id,s]));(d.spots||[]).forEach(s=>sp.set(s.id,s));spots=[...sp.values()];mSet('spots',spots);
+    const cu=new Map(lures.custom.map(c=>[c.id,c]));((d.lures||{}).custom||[]).forEach(c=>cu.set(c.id,c));lures.custom=[...cu.values()];Object.entries((d.lures||{}).use||{}).forEach(([k,v])=>lures.use[k]=Math.max(lures.use[k]||0,v));mSet('lures',lures);
+    const ss=new Map(sessions.map(s=>[s.s,s]));(d.sessions||[]).forEach(s=>ss.set(s.s,s));sessions=[...ss.values()];mSet('sessions',sessions);
+    Object.entries(d.scores||{}).forEach(([k,v])=>GM.best[k]=Math.max(GM.best[k]||0,v));mSet('scores',GM.best);Object.assign(lastLen,d.lastLen||{});mSet('lastLen',lastLen);
+    closeS();renderFilter();renderList();renderSpots();toast((d.catches||[]).length+' Fänge wiederhergestellt')}catch(_){toast('Das ist keine gültige Catchie-Sicherung')}});
+$('#csvDown').addEventListener('click',()=>{const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const H=['Datum','Uhrzeit','Fischart','Länge cm','Gewicht kg','Köder','Zurückgesetzt','Platz','Breitengrad','Längengrad','Luft °C','Luftdruck hPa','Trend','Wind km/h','Windrichtung','Bewölkung %','Beißindex','Mond','Notiz'];
+  const rows=catches.map(c=>{const d=new Date(c.ts),s=spots.find(x=>x.id===c.spot);return[d.toLocaleDateString('de-DE'),hm(c.ts),fname(c),c.l,c.w?String(c.w).replace('.',','):'',c.lures.join(', '),c.rel?'ja':'nein',s?s.n:'',c.la!=null?c.la.toFixed(5):'',c.lo!=null?c.lo.toFixed(5):'',
+    c.wx?Math.round(c.wx.temp):'',c.wx?Math.round(c.wx.p):'',c.wx?c.wx.trend:'',c.wx?Math.round(c.wx.ws):'',c.wx?WX.dir(c.wx.wd):'',c.wx?c.wx.cl:'',c.bi??'',c.moon||'',c.note].map(q).join(';')});
+  dl('catchie-faenge-'+stamp()+'.csv',new Blob(['﻿'+[H.join(';')].concat(rows).join('\r\n')],{type:'text/csv'}));toast(catches.length+' Fänge exportiert')});
+$('#wipe').addEventListener('click',()=>$('#wipeConf').classList.add('on'));$('#wipeNo').addEventListener('click',()=>$('#wipeConf').classList.remove('on'));
+$('#wipeYes').addEventListener('click',()=>{try{DB&&DB.close();const r=indexedDB.deleteDatabase('catchie');r.onsuccess=r.onerror=r.onblocked=()=>location.reload()}catch(_){location.reload()}});
+// ---------- Anmeldung & Freunde (Supabase) ----------
+// Wird freigeschaltet, sobald Projekt-URL und öffentlicher Schlüssel eingetragen sind.
+const SB_URL='', SB_KEY='';
+let sb=null,sess=null,prof=null,fr={list:[],people:{}},feed=[],fState='',fEmail='';
+const sbOn=()=>!!(SB_URL&&SB_KEY);
+async function sbInit(){if(sb||!sbOn())return sb;
+  if(!window.supabase){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)}).catch(()=>{})}
+  if(!window.supabase)return null;
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const{data}=await sb.auth.getSession();sess=data.session;sb.auth.onAuthStateChange((_e,s)=>{sess=s});return sb}
+const initial=n=>(n||'?').trim()[0].toUpperCase();
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<60?'vor '+Math.max(1,m)+' min':m<1440?'vor '+Math.round(m/60)+' h':new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'short'})};
+async function renderFriends(){const R=$('#fRoot');
+  if(!sbOn()){R.innerHTML=`<div class="fbox"><h3>Bald verfügbar</h3><p>Für Anmeldung und Freunde fehlt noch die Verbindung zum Catchie-Server (Supabase). Sobald sie eingerichtet ist, meldest du dich hier mit deiner E-Mail-Adresse an – ganz ohne Passwort.</p><p style="margin:0">Deine Fänge bleiben bis dahin wie gewohnt auf deinem Gerät.</p></div>`;return}
+  if(!navigator.onLine){R.innerHTML=`<div class="fbox"><h3>Offline</h3><p>Freunde und Feed brauchen eine Internetverbindung.</p></div>`;return}
+  R.innerHTML='<div class="fbox"><p>Lädt …</p></div>';await sbInit();if(!sb){R.innerHTML='<div class="fbox"><p>Verbindung zum Server fehlgeschlagen.</p></div>';return}
+  if(!sess)return renderLogin();
+  if(!prof){const{data}=await sb.from('profiles').select('*').eq('id',sess.user.id).maybeSingle();prof=data}
+  if(!prof)return renderProfileForm();
+  await loadFriends();await loadFeed();renderMain()}
+function renderLogin(){const R=$('#fRoot');
+  if(fState==='code'){R.innerHTML=`<div class="fbox"><h3>Code eingeben</h3><p>Wir haben einen 6-stelligen Code an <b style="color:var(--tx)">${esc(fEmail)}</b> geschickt. Schau auch im Spam-Ordner nach.</p>
+    <input class="fin code" id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="––––––" aria-label="Code"><button class="fbtn" id="fVerify">Anmelden</button><button class="fbtn sec" style="margin-top:8px" id="fBackMail">Andere E-Mail</button></div>`;
+    $('#fVerify').addEventListener('click',async()=>{const t=$('#fCode').value.replace(/\D/g,'');if(t.length<6){toast('Bitte den 6-stelligen Code eingeben');return}
+      $('#fVerify').disabled=true;const{data,error}=await sb.auth.verifyOtp({email:fEmail,token:t,type:'email'});$('#fVerify').disabled=false;
+      if(error){toast('Code falsch oder abgelaufen');return}sess=data.session;fState='';renderFriends()});
+    $('#fBackMail').addEventListener('click',()=>{fState='';renderLogin()});setTimeout(()=>$('#fCode').focus(),100);return}
+  R.innerHTML=`<div class="fbox"><h3>Anmelden</h3><p>Gib deine E-Mail-Adresse ein. Du bekommst einen Code per Mail – kein Passwort nötig. Neue Nutzer werden automatisch angelegt.</p>
+    <input class="fin" id="fMail" type="email" inputmode="email" autocomplete="email" placeholder="deine@email.de" aria-label="E-Mail-Adresse"><button class="fbtn" id="fSend">Code schicken</button></div>
+    <p class="sample">Mit der Anmeldung werden nur Fänge geteilt, die du auf „Freunde“ stellst – ohne Standort. Alles andere bleibt auf deinem Gerät.</p>`;
+  $('#fSend').addEventListener('click',async()=>{const e=$('#fMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Bitte eine gültige E-Mail-Adresse eingeben');return}
+    $('#fSend').disabled=true;const{error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});$('#fSend').disabled=false;
+    if(error){toast(/rate|seconds/i.test(error.message)?'Bitte kurz warten und erneut versuchen':'Senden fehlgeschlagen');return}fEmail=e;fState='code';renderLogin()})}
+function renderProfileForm(){$('#fRoot').innerHTML=`<div class="fbox"><h3>Dein Profil</h3><p>Wähle einen Benutzernamen, unter dem dich Freunde finden: 3–20 Zeichen, nur Kleinbuchstaben, Ziffern und _.</p>
+  <input class="fin" id="pUser" maxlength="20" autocapitalize="none" placeholder="z. B. zander_rudi" aria-label="Benutzername"><input class="fin" id="pName" maxlength="40" placeholder="Anzeigename (optional)" aria-label="Anzeigename"><button class="fbtn" id="pSave">Profil anlegen</button></div>`;
+  $('#pSave').addEventListener('click',async()=>{const u=$('#pUser').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u)){toast('Benutzername: 3–20 Zeichen, a–z, 0–9, _');return}
+    const{data,error}=await sb.from('profiles').insert({id:sess.user.id,username:u,display_name:$('#pName').value.trim()||null}).select().single();
+    if(error){toast(error.code==='23505'?'Dieser Name ist schon vergeben':'Speichern fehlgeschlagen');return}prof=data;syncAll();renderFriends()})}
+async function loadFriends(){const uid=sess.user.id;const{data}=await sb.from('friendships').select('*').or(`requester.eq.${uid},addressee.eq.${uid}`);fr.list=data||[];
+  const ids=[...new Set(fr.list.map(f=>f.requester===uid?f.addressee:f.requester))];
+  if(ids.length){const{data:ps}=await sb.from('profiles').select('id,username,display_name').in('id',ids);(ps||[]).forEach(p=>fr.people[p.id]=p)}}
+async function loadFeed(){const{data}=await sb.from('shared_catches').select('*').neq('user_id',sess.user.id).order('ts',{ascending:false}).limit(50);feed=data||[];
+  const paths=feed.filter(f=>f.photo_path).map(f=>f.photo_path);if(paths.length){const{data:u}=await sb.storage.from('photos').createSignedUrls(paths,3600);(u||[]).forEach(x=>{const f=feed.find(f=>f.photo_path===x.path);if(f)f.url=x.signedUrl})}
+  const ids=feed.map(f=>f.id);if(ids.length){const{data:r}=await sb.from('reactions').select('catch_id,user_id').in('catch_id',ids);feed.forEach(f=>{const rs=(r||[]).filter(x=>x.catch_id===f.id);f.petri=rs.length;f.mine=rs.some(x=>x.user_id===sess.user.id)})}}
+function renderMain(){const uid=sess.user.id,name=p=>p?(p.display_name||p.username):'?';
+  const inc=fr.list.filter(f=>f.status==='pending'&&f.addressee===uid),out=fr.list.filter(f=>f.status==='pending'&&f.requester===uid),acc=fr.list.filter(f=>f.status==='accepted');
+  const other=f=>fr.people[f.requester===uid?f.addressee:f.requester];
+  let h=`<div class="fbox"><div class="me"><div class="av">${esc(initial(name(prof)))}</div><div><b>${esc(name(prof))}</b><span>@${esc(prof.username)} · ${acc.length} Freunde</span></div><button id="fOut">Abmelden</button></div></div>`;
+  h+=`<div class="fbox"><h3>Freund hinzufügen</h3><div class="addf"><input class="fin" id="fAdd" autocapitalize="none" placeholder="Benutzername" aria-label="Benutzername des Freundes"><button id="fAddBtn">Anfragen</button></div>
+    <p style="margin:10px 0 0">Dein Name zum Weitergeben: <b style="color:var(--tx)">@${esc(prof.username)}</b></p></div>`;
+  if(inc.length)h+=`<div class="fbox"><h3>Anfragen an dich</h3>${inc.map(f=>{const p=other(f);return`<div class="frow"><div class="av">${esc(initial(name(p)))}</div><div><b>${esc(name(p))}</b><span>@${esc(p?p.username:'')}</span></div><div class="acts"><button class="y" data-acc="${f.id}">Annehmen</button><button data-del="${f.id}">Ablehnen</button></div></div>`}).join('')}</div>`;
+  h+=`<div class="fbox"><h3>Feed</h3>${feed.length?'':'<p style="margin:0">Noch keine geteilten Fänge deiner Freunde. Fänge mit „Sichtbar für: Freunde“ erscheinen hier.</p>'}</div>`;
+  h+=feed.map(f=>{const p=fr.people[f.user_id],k=F[f.species]?f.species:'sonst',nm=k==='sonst'&&f.sub?f.sub:F[k].n;
+    return`<div class="post">${f.url?`<img src="${esc(f.url)}" alt="Fangfoto" loading="lazy">`:''}<div class="pb"><div class="ph2"><b>${esc(name(p))}</b><span>${ago(new Date(f.ts).getTime())}</span></div>
+     <div class="pf"><div class="ico">${svgFish(k,col(k))}</div><div><b>${esc(nm)}</b><div class="pm">${[(f.lures||[]).map(esc).join(', '),f.pressure?Math.round(f.pressure)+' hPa '+(f.trend||''):''].filter(Boolean).join(' · ')}</div></div><div class="l">${f.length_cm?f.length_cm+' cm':''}</div></div>
+     <button class="petri${f.mine?' on':''}" data-petri="${esc(f.id)}">Petri Heil${f.petri?' · '+f.petri:''}</button></div></div>`}).join('');
+  if(acc.length||out.length)h+=`<div class="fbox"><h3>Deine Freunde</h3>${acc.map(f=>{const p=other(f);return`<div class="frow"><div class="av">${esc(initial(name(p)))}</div><div><b>${esc(name(p))}</b><span>@${esc(p?p.username:'')}</span></div><div class="acts"><button data-del="${f.id}">Entfernen</button></div></div>`}).join('')}
+    ${out.map(f=>{const p=other(f);return`<div class="frow"><div class="av">${esc(initial(name(p)))}</div><div><b>${esc(name(p))}</b><span>Anfrage gesendet</span></div><div class="acts"><button data-del="${f.id}">Zurückziehen</button></div></div>`}).join('')}</div>`;
+  $('#fRoot').innerHTML=h;
+  $('#fOut').addEventListener('click',async()=>{await sb.auth.signOut();sess=null;prof=null;fr={list:[],people:{}};feed=[];renderFriends()});
+  $('#fAddBtn').addEventListener('click',async()=>{const u=$('#fAdd').value.trim().replace(/^@/,'').toLowerCase();if(!u)return;if(u===prof.username){toast('Das bist du selbst');return}
+    const{data:p}=await sb.from('profiles').select('id,username,display_name').eq('username',u).maybeSingle();if(!p){toast('Benutzer @'+u+' nicht gefunden');return}
+    if(fr.list.some(f=>f.requester===p.id||f.addressee===p.id)){toast('Ihr seid schon verbunden oder angefragt');return}
+    const{error}=await sb.from('friendships').insert({requester:uid,addressee:p.id});toast(error?'Anfrage fehlgeschlagen':'Anfrage an @'+u+' gesendet');renderFriends()})}
+$('#fRoot').addEventListener('click',async e=>{const a=e.target.closest('[data-acc]'),d=e.target.closest('[data-del]'),pt=e.target.closest('[data-petri]');if(!sb)return;
+  if(a){await sb.from('friendships').update({status:'accepted'}).eq('id',a.dataset.acc);toast('Freundschaft bestätigt');renderFriends()}
+  if(d){await sb.from('friendships').delete().eq('id',d.dataset.del);renderFriends()}
+  if(pt){const f=feed.find(x=>x.id===pt.dataset.petri);if(!f)return;if(f.mine){await sb.from('reactions').delete().eq('catch_id',f.id).eq('user_id',sess.user.id);f.mine=false;f.petri--}else{await sb.from('reactions').insert({catch_id:f.id,user_id:sess.user.id});f.mine=true;f.petri=(f.petri||0)+1}
+    pt.classList.toggle('on',f.mine);pt.textContent='Petri Heil'+(f.petri?' · '+f.petri:'');buzz(10)}});
+// Fänge mit „Freunde“ hochladen (ohne Standort), sonst entfernen
+const b64blob=d=>{const[h,b]=d.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(h.match(/:(.*?);/)||[])[1]||'image/jpeg'})};
+async function syncCatch(c,del){if(!sbOn())return;await sbInit();if(!sb||!sess||!prof){if(c&&!del&&c.vis==='friends'){c.syncPending=true;dbPut(c)}return}
+  try{const uid=sess.user.id;
+    if(del||c.vis!=='friends'){await sb.from('shared_catches').delete().eq('id',c.id);if(c.sharedPhoto){await sb.storage.from('photos').remove([uid+'/'+c.id+'.jpg']);c.sharedPhoto=false}if(!del){c.syncPending=false;dbPut(c)}return}
+    let photo_path=null;if(c.photos.length){photo_path=uid+'/'+c.id+'.jpg';const{error}=await sb.storage.from('photos').upload(photo_path,b64blob(c.photos[0]),{upsert:true,contentType:'image/jpeg'});if(error)photo_path=null;else c.sharedPhoto=true}
+    const{error}=await sb.from('shared_catches').upsert({id:c.id,user_id:uid,ts:new Date(c.ts).toISOString(),species:c.k,sub:c.sub||null,length_cm:c.l||null,weight_kg:c.w||null,lures:c.lures,released:c.rel,
+      pressure:c.wx?c.wx.p:null,trend:c.wx?c.wx.trend:null,temp:c.wx?c.wx.temp:null,wind:c.wx?c.wx.ws:null,bite:c.bi??null,photo_path});
+    c.syncPending=!!error;if(!error)c.sharedAt=Date.now();dbPut(c)}catch(_){if(c&&!del){c.syncPending=true;dbPut(c)}}}
+async function syncAll(){if(!sbOn()||!navigator.onLine)return;for(const c of catches.filter(c=>c.syncPending||(c.vis==='friends'&&!c.sharedAt)))await syncCatch(c)}
+addEventListener('online',()=>{retryPending();syncAll()});
+
 // Navigation über #name
 const views=['faenge','prognose','plaetze','freunde'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'faenge';
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
   if(v==='prognose')renderPrognose();
+  if(v==='freunde')renderFriends();
   if(v==='plaetze'){initMap();renderSpots();if(map)setTimeout(()=>map.invalidateSize(),60)}
   window.scrollTo(0,0)}
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.v}));
@@ -976,6 +1202,9 @@ $('#scrim').addEventListener('click',closeS);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(GM.cur)closeGame();else closeS()}});
 $('#profBtn').addEventListener('click',()=>openS('#profSheet'));
 $('#openGames').addEventListener('click',()=>{renderHub();openS('#gameHub')});
+$('#mProf').addEventListener('click',()=>{closeS();location.hash='freunde'});
+$('#mReg').addEventListener('click',()=>openReg());
+$('#mSet').addEventListener('click',()=>openSettings());
 $('#gTip').addEventListener('click',()=>openGame('drill'));
 // ---------- Fang erfassen ----------
 let pick=null,sel=new Set(),phs=[],lenOff=false,touched=false,editing=null,rel=true,vis='private',quiet=true;
@@ -994,7 +1223,7 @@ const wL=wheel($('#wLen'),10,200,1,v=>v,()=>{if(!quiet){touched=true;if(lenOff){
 const wK=wheel($('#wKg'),0,60,1,v=>v,()=>{if(!quiet)buzz(4)});
 const wG=wheel($('#wG'),0,900,100,v=>v,()=>{if(!quiet)buzz(4)});
 $('#noLen').addEventListener('click',()=>{lenOff=!lenOff;showLen()});
-$('#wgtBtn').addEventListener('click',()=>{const on=$('#wgtBox').classList.toggle('on');$('#wgtBtn').classList.toggle('on',on);$('#wgtBtn').textContent=on?'Gewicht ✓':'+ Gewicht'});
+$('#wgtBtn').addEventListener('click',()=>{const on=$('#wgtBox').classList.toggle('on');if(on)requestAnimationFrame(()=>{wK.set(wK.get());wG.set(wG.get())});$('#wgtBtn').classList.toggle('on',on);$('#wgtBtn').textContent=on?'Gewicht ✓':'+ Gewicht'});
 
 // Köder
 const allLures=()=>{const own=lures.custom.filter(c=>!c.hidden).map(c=>({n:c.name,own:c.id}));const base=LD.map(n=>({n}));
@@ -1035,27 +1264,65 @@ const setSeg=(id,v)=>$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x.d
 
 $('#fishGrid').innerHTML=Object.keys(F).map(k=>`<button class="ft" data-k="${k}" style="--c:var(--${k})">${svgFish(k)}${F[k].n}</button>`).join('');
 const setPick=k=>{pick=k;$$('.ft').forEach(x=>x.classList.toggle('on',x.dataset.k===k));$('#saveBtn').disabled=!k};
-$('#fishGrid').addEventListener('click',e=>{const b=e.target.closest('.ft');if(!b)return;setPick(b.dataset.k);buzz(10);
+$('#fishGrid').addEventListener('click',e=>{const b=e.target.closest('.ft');if(!b)return;setPick(b.dataset.k);if(pick!=='sonst')sub=null;renderSub();buzz(10);
   if(!editing&&!touched){wL.set(lastLen[pick]||DEF[pick]);showLen()}});
 
+// Zeitpunkt-Räder
+let tCustom=false,tBase=Date.now();
+const dLbl=v=>v===0?'Heute':v===-1?'Gestern':new Date(Date.now()+v*864e5).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+const tChanged=()=>{if(!quiet){tCustom=true;buzz(4)}tLabel()};
+const wD=wheel($('#wDay'),-120,0,1,dLbl,tChanged),wHh=wheel($('#wH'),0,23,1,v=>String(v).padStart(2,'0'),tChanged),wMi=wheel($('#wMi'),0,55,5,v=>String(v).padStart(2,'0'),tChanged);
+const tVal=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+wD.get());d.setHours(wHh.get(),wMi.get());return d.getTime()};
+function tLabel(){const fx=t=>{const d=new Date(t),z=new Date();z.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);return dLbl(Math.round((dd-z)/864e5))+', '+hm(t)+' Uhr'};$('#tLbl').textContent=tCustom?dLbl(wD.get())+', '+String(wHh.get()).padStart(2,'0')+':'+String(wMi.get()).padStart(2,'0')+' Uhr':editing?fx(editing.ts):'Jetzt';$('#tBtn').classList.toggle('set',tCustom)}
+function tSet(ts){const d=new Date(ts),z=new Date();z.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);wD.set(Math.max(-120,Math.round((dd-z)/864e5)));wHh.set(d.getHours());wMi.set(Math.floor(d.getMinutes()/5)*5)}
+$('#tBtn').addEventListener('click',()=>{const on=$('#tBox').classList.toggle('on');if(on)requestAnimationFrame(()=>tSet(tCustom?tVal():tBase))});
+// Sonstiges: Kurzliste
+const SUB=['Forelle','Döbel','Aal','Quappe','Karpfen','Brasse','Schleie','Rotauge','Äsche','Huchen'];let sub=null;
+const fname=c=>c.k==='sonst'&&c.sub?c.sub:F[c.k].n;
+function renderSub(){const on=pick==='sonst';$('#subList').hidden=!on;if(on)$('#subList').innerHTML=SUB.map(n=>`<button class="lure${sub===n?' on':''}" data-sub="${n}">${n}</button>`).join('')}
+$('#subList').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;sub=sub===b.dataset.sub?null:b.dataset.sub;renderSub();buzz(6)});
+// Spracheingabe
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recog=null;
+if(!SR){$('#micBtn').hidden=true;$('#micHint').hidden=true}
+const SYN=[['spinnerbait','Spinnerbait/Chatterbait'],['chatter','Spinnerbait/Chatterbait'],['gummi','Gummifisch/Shad'],['shad','Gummifisch/Shad'],['wobbler','Wobbler'],['jerk','Jerkbait'],['swimbait','Swimbait'],['topwater','Topwater'],['oberfläche','Topwater'],['drop','Dropshot'],['texas','Texas-/Carolina-Rig'],['carolina','Texas-/Carolina-Rig'],['köderfisch','Köderfisch'],['spinner','Spinner'],['blinker','Blinker']];
+function applySpeech(t){const s=t.toLowerCase(),got=[];
+  const sp={hecht:/hecht/,zander:/zander/,barsch:/barsch/,rapfen:/rapfen|schied/,waller:/waller|wels/};let k=null;for(const x in sp)if(sp[x].test(s))k=x;
+  if(!k){const n=SUB.find(n=>s.includes(n.toLowerCase()));if(n){k='sonst';sub=n}}
+  if(k){setPick(k);renderSub();got.push(k==='sonst'&&sub?sub:F[k].n)}
+  let rest=s;const kg=s.match(/(\d+(?:[.,]\d+)?)\s*(kilo|kg)/);
+  if(kg){const w=parseFloat(kg[1].replace(',','.'));if(w>0&&w<=60){$('#wgtBox').classList.add('on');$('#wgtBtn').classList.add('on');$('#wgtBtn').textContent='Gewicht ✓';wK.set(Math.floor(w));wG.set(Math.round((w%1)*10)*100);got.push(w.toLocaleString('de-DE')+' kg')}rest=s.replace(kg[0],'')}
+  const cm=rest.match(/(\d{2,3})/);if(cm){const v=+cm[1];if(v>=10&&v<=200){lenOff=false;touched=true;wL.set(v);showLen();got.push(v+' cm')}}
+  const own=allLures().filter(x=>s.includes(x.n.toLowerCase())).map(x=>x.n);const fromSyn=SYN.filter(([w])=>s.includes(w)).map(x=>x[1]);
+  const L2=[...new Set(own.concat(fromSyn))];if(L2.includes('Spinnerbait/Chatterbait')&&!/spinner(?!bait)/.test(s.replace(/spinnerbait/g,'')))L2.splice(L2.indexOf('Spinner'),L2.includes('Spinner')?1:0);
+  L2.forEach(n=>sel.add(n));if(L2.length){renderLures();got.push(L2.join(', '))}
+  toast(got.length?'Erkannt: '+got.join(' · '):'Nicht verstanden: „'+t+'“')}
+$('#micBtn').addEventListener('click',()=>{if(!SR)return;if(recog){recog.stop();return}
+  try{recog=new SR();recog.lang='de-DE';recog.interimResults=false;recog.maxAlternatives=1;
+    recog.onresult=e=>applySpeech(e.results[0][0].transcript);recog.onerror=e=>{toast(e.error==='not-allowed'?'Mikrofon nicht erlaubt':'Spracheingabe nicht verfügbar')};
+    recog.onend=()=>{recog=null;$('#micBtn').classList.remove('rec')};recog.start();$('#micBtn').classList.add('rec');toast('Sprich jetzt, z. B. „Hecht 82 Gummifisch“')}catch(_){recog=null;toast('Spracheingabe nicht verfügbar')}});
+
 function openCatch(c){
-  editing=c||null;touched=!!c;sel=new Set(c?c.lures:[]);phs=c?[...c.photos]:[];lenOff=c?!c.l:false;rel=c?c.rel:true;vis=c?c.vis:'private';
-  setPick(c?c.k:null);$('#cTitle').textContent=c?'Fang bearbeiten':'Was hast du gefangen?';$('#saveBtn').textContent=c?'Änderungen speichern':'Fang speichern';
+  editing=c||null;sub=c?c.sub||null:null;touched=!!c;sel=new Set(c?c.lures:[]);phs=c?[...c.photos]:[];lenOff=c?!c.l:false;rel=c?c.rel:true;vis=c?c.vis:'private';
+  setPick(c?c.k:null);renderSub();$('#tBox').classList.remove('on');$('#cTitle').textContent=c?'Fang bearbeiten':'Was hast du gefangen?';$('#saveBtn').textContent=c?'Änderungen speichern':'Fang speichern';
   setSeg('relSeg',rel?'1':'0');setSeg('visSeg',vis);$('#note').value=c?c.note:'';$('.more').open=!!(c&&(c.note||!c.rel||c.vis!=='private'));
   const hasW=!!(c&&c.w);$('#wgtBox').classList.toggle('on',hasW);$('#wgtBtn').classList.toggle('on',hasW);$('#wgtBtn').textContent=hasW?'Gewicht ✓':'+ Gewicht';
   closeLEdit();renderLures();renderPhotos();openS('#catchSheet');$('#catchSheet').scrollTop=0;
-  requestAnimationFrame(()=>{wL.set(c&&c.l?c.l:60);wK.set(hasW?Math.floor(c.w):0);wG.set(hasW?Math.round((c.w%1)*10)*100:0);showLen()});
+  requestAnimationFrame(()=>{tBase=c?c.ts:Date.now();tCustom=false;tLabel();wL.set(c&&c.l?c.l:60);wK.set(hasW?Math.floor(c.w):0);wG.set(hasW?Math.round((c.w%1)*10)*100:0);showLen()});
 }
 $('#fab').addEventListener('click',()=>openCatch(null));
 $('#saveBtn').addEventListener('click',async()=>{if(!pick)return;
   const w=$('#wgtBox').classList.contains('on')?(wK.get()+wG.get()/1000):0;
-  const rec={id:editing?editing.id:'c'+Date.now().toString(36),ts:editing?editing.ts:Date.now(),k:pick,l:lenOff?null:wL.get(),w:w||null,
-    lures:[...sel],photos:phs,rel,vis,note:$('#note').value.trim(),session:editing?editing.session:(live?live:null)};
+  const ts=tCustom?tVal():(editing?editing.ts:Date.now()),moved=editing&&Math.abs(ts-editing.ts)>6e4;
+  const rec=Object.assign({},editing||{},{id:editing?editing.id:'c'+Date.now().toString(36),ts,k:pick,sub:pick==='sonst'?sub:null,l:lenOff?null:wL.get(),w:w||null,
+    lures:[...sel],photos:phs,rel,vis,note:$('#note').value.trim(),session:editing?editing.session:(live&&ts>=live?live:null)});
+  if(moved){rec.wx=null;rec.bi=null;rec.wxPending=false}
   if(!editing){rec.lures.forEach(n=>lures.use[n]=(lures.use[n]||0)+1);mSet('lures',lures)}
   if(rec.l){lastLen[pick]=rec.l;mSet('lastLen',lastLen)}
   catches=catches.filter(c=>c.id!==rec.id);catches.push(rec);catches.sort((a,b)=>b.ts-a.ts);
-  await dbPut(rec);freshId=rec.id;closeS();
-  if(!editing||rec.la==null)enrich(rec).then(()=>{renderList();renderMarkers();if(rec.la==null)toast('Ohne Standort gespeichert – Position kannst du im Fang nachtragen')});
+  const wasShared=editing&&editing.vis==='friends';
+  await dbPut(rec);freshId=rec.id;closeS();askPersist();
+  if(rec.vis==='friends'||wasShared)setTimeout(()=>syncCatch(rec),2500);
+  if(!editing||rec.la==null||moved)enrich(rec,{askPos:!editing}).then(()=>{renderList();renderMarkers();if(rec.la==null)toast('Ohne Standort gespeichert – Position kannst du im Fang nachtragen')});
   $('#done').classList.add('on');buzz([15,40,15]);setTimeout(()=>$('#done').classList.remove('on'),700);
   if(editing)toast('Fang aktualisiert');filter='alle';year=yOf(rec.ts);editing=null;
   if(location.hash!=='#faenge')location.hash='faenge';renderFilter();renderList();show()});
@@ -1065,7 +1332,7 @@ let detId=null;
 function openDetail(id){const c=catches.find(x=>x.id===id);if(!c)return;detId=id;$('#dConf').classList.remove('on');
   const d=new Date(c.ts);
   $('#detBody').innerHTML=(c.photos.length?`<div class="gal">${c.photos.map((p,i)=>`<img src="${p}" alt="Fangfoto ${i+1}">`).join('')}</div>`:'')+
-  `<div class="dhead"><div class="ico">${svgFish(c.k,col(c.k))}</div><div><h3 style="margin:0">${F[c.k].n}</h3><span class="muted" style="font-size:14px">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${hm(c.ts)} Uhr</span></div></div>
+  `<div class="dhead"><div class="ico">${svgFish(c.k,col(c.k))}</div><div><h3 style="margin:0">${esc(fname(c))}</h3><span class="muted" style="font-size:14px">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${hm(c.ts)} Uhr</span></div></div>
   <div class="dgrid"><div class="stat"><div class="num">${c.l?c.l+' cm':'–'}</div><span>Länge</span></div><div class="stat"><div class="num">${c.w?kgTxt(c.w):'–'}</div><span>Gewicht</span></div>
   <div class="stat" style="grid-column:span 2"><div class="num" style="font-size:17px">${c.lures.length?c.lures.map(esc).join(', '):'–'}</div><span>Köder</span></div>
   <div class="stat"><div class="num" style="font-size:17px">${c.rel?'Ja':'Nein'}</div><span>Zurückgesetzt</span></div><div class="stat"><div class="num" style="font-size:17px">${c.vis==='friends'?'Freunde':'Nur ich'}</div><span>Sichtbar für</span></div></div>
@@ -1090,19 +1357,20 @@ function initMini(c){if(!window.L)return;if(mini){mini.remove();mini=null}
 $('#dEdit').addEventListener('click',()=>{const c=catches.find(x=>x.id===detId);closeS();setTimeout(()=>openCatch(c),180)});
 $('#dDel').addEventListener('click',()=>$('#dConf').classList.add('on'));
 $('#dNo').addEventListener('click',()=>$('#dConf').classList.remove('on'));
-$('#dYes').addEventListener('click',async()=>{await dbDel(detId).catch(()=>{});catches=catches.filter(c=>c.id!==detId);closeS();renderList();toast('Fang gelöscht')});
+$('#dYes').addEventListener('click',async()=>{const dc=catches.find(c=>c.id===detId);if(dc&&dc.vis==='friends')syncCatch(dc,true);await dbDel(detId).catch(()=>{});catches=catches.filter(c=>c.id!==detId);closeS();renderList();toast('Fang gelöscht')});
 
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){toast(b.dataset.soon)}});
 
 renderFilter();renderList();show();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js')}catch(_){}
 (async()=>{
   try{DB=await idb()}catch(_){DB=null}
   if(!DB){$('#store').textContent='Speichern ist in dieser Ansicht nicht möglich – Einträge gehen beim Neuladen verloren.';return}
-  try{catches=((await dbAll())||[]).sort((a,b)=>b.ts-a.ts);lures=(await mGet('lures'))||lures;lastLen=(await mGet('lastLen'))||{};spots=(await mGet('spots'))||[];me=(await mGet('me'))||null;GM.best=(await mGet('scores'))||{};sessions=(await mGet('sessions'))||[];live=(await mGet('live'))||null}catch(_){}
+  try{catches=((await dbAll())||[]).sort((a,b)=>b.ts-a.ts);lures=(await mGet('lures'))||lures;lastLen=(await mGet('lastLen'))||{};spots=(await mGet('spots'))||[];me=(await mGet('me'))||null;GM.best=(await mGet('scores'))||{};settings=Object.assign(settings,(await mGet('settings'))||{});applyTheme();sessions=(await mGet('sessions'))||[];live=(await mGet('live'))||null}catch(_){}
   sessUI();renderFilter();renderList();renderSpots();
   if(location.hash==='#prognose'||location.hash==='#plaetze')show();
-  retryPending();
+  retryPending();syncAll();
 })();
 }
 </script>
