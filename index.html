@@ -145,7 +145,8 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .best{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.best span{padding:6px 12px;border-radius:999px;background:rgba(198,255,61,.12);color:var(--ac);font:600 14px "Space Grotesk"}
 .wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 .wx .stat .num{font-size:22px;white-space:nowrap}
-.press{height:130px;position:relative;margin-top:8px}.press svg{position:absolute;inset:0;width:100%;height:100%}
+#prSeg button{white-space:nowrap;padding:0 11px}
+.press{height:150px;position:relative;margin-top:8px}.press svg{position:absolute;inset:0;width:100%;height:100%}
 .ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 4px}.ttl h3{margin:0;font-size:17px}.ttl span{font-size:13px;color:var(--mu)}
 .days .d{display:grid;grid-template-columns:62px minmax(0,1fr) 70px 46px;gap:8px;align-items:center;min-height:46px;border-bottom:1px solid var(--ln);font-size:14px}.days .d:last-child{border:0}
 .days .d b{font-weight:600}.days .t{white-space:nowrap;text-align:right}.days .pi{text-align:right;font:700 16px "Space Grotesk"}
@@ -175,8 +176,9 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
     <div class="stat"><div class="num" id="wW">–</div><span id="wWl">km/h</span></div>
   </div>
   <div class="card">
-    <div class="ttl"><h3>Luftdruck</h3><span>−24 h bis +48 h</span></div>
+    <div class="ttl"><h3>Luftdruck</h3><div class="seg" id="prSeg"><button data-v="0" class="on">48 h</button><button data-v="7">7 T</button><button data-v="30">30 T</button><button data-v="90">90 T</button></div></div>
     <div class="press"><svg id="press"></svg></div>
+    <p class="sample" id="prInfo" style="margin-top:6px"></p>
   </div>
   <div class="card days" style="margin-top:12px"><div class="ttl" style="margin-bottom:6px"><h3>7 Tage</h3><span>bester Index je Tag</span></div><div id="days"></div></div>
   <div class="astro" style="margin-top:12px" id="astro"></div>
@@ -680,7 +682,7 @@ async function renderPrognose(){
   const w=await getWx(la,lo);
   if(!w){resetP('Keine Daten');note('Wetterdaten konnten nicht geladen werden. In dieser Vorschau sind Internet-Abfragen gesperrt; auf der veröffentlichten App-Adresse kommen hier die echten Daten von Open-Meteo. Offline zeigt die App die zuletzt geladene Prognose.');return}
   note(w.stale?`Offline – Prognose vom ${new Date(w.at).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} Uhr.`:'');
-  wxNow=w;evNow=evFor(w,la,lo);biNow=w.t.map((_,i)=>WX.bite(w,i,evNow));
+  wxNow=w;curLL={la,lo};if(hist&&hist.key!==la.toFixed(2)+lo.toFixed(2)){hist=null;if(prRange)getHist(la,lo).then(h=>{hist=h?Object.assign(h,{key:la.toFixed(2)+lo.toFixed(2)}):null;drawP()})}evNow=evFor(w,la,lo);biNow=w.t.map((_,i)=>WX.bite(w,i,evNow));
   const i=WX.idx(w,Date.now()),b=biNow[i],tr=WX.trend(w,i);
   $('#giV').textContent=b.v;$('#gTip').classList.toggle('on',b.v<30);$('#giW').textContent=WX.word(b.v);$('#giWhy').textContent=b.why.join(', ')+'.';
   const arc=$('#arc');arc.style.transition='none';arc.setAttribute('stroke-dasharray','0 327');
@@ -709,8 +711,30 @@ function renderDay(){const w=wxNow;if(!w)return;const d0=new Date();d0.setHours(
   const win=WX.windows(L),thr=Math.max(60,Math.max(...L.map(x=>x.v))-8),nowH=day===0?new Date().getHours():-1;
   $('#hours').innerHTML=L.map(x=>`<i class="${x.v>=thr?'top':''}${hh(x.t)===nowH?' now':''}" style="height:${x.v}%" title="${hh(x.t)} Uhr: ${x.v}"></i>`).join('');
   $('#best').innerHTML=win.map(x=>`<span>${hh(x.s)}–${hh(x.e)+1} Uhr · ${x.m}</span>`).join('')}
+let prRange=0,curLL=null,hist=null;
+async function getHist(la,lo){const key='hist:'+la.toFixed(2)+','+lo.toFixed(2),c=await mGet(key).catch(()=>null);
+  if(c&&Date.now()-c.at<3*36e5)return c;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&hourly=pressure_msl&past_days=92&forecast_days=1&timeformat=unixtime&timezone=auto`);if(!r.ok)throw 0;
+    const j=await r.json(),h={t:j.hourly.time.map(x=>x*1000),p:j.hourly.pressure_msl,at:Date.now()};mSet(key,h);return h}catch(_){return c||null}}
+$('#prSeg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;prRange=+b.dataset.v;$$('#prSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  if(prRange&&curLL&&(!hist||hist.key!==curLL.la.toFixed(2)+curLL.lo.toFixed(2))){$('#prInfo').textContent='Historie wird geladen …';const h=await getHist(curLL.la,curLL.lo);hist=h?Object.assign(h,{key:curLL.la.toFixed(2)+curLL.lo.toFixed(2)}):null}
+  drawP()});
+function drawHist(){const W=press.clientWidth,H=press.clientHeight;if(!W)return;
+  if(!hist){press.innerHTML='';$('#prInfo').textContent='Historie konnte nicht geladen werden (offline oder Vorschau).';return}
+  const now=Date.now(),a=now-prRange*864e5,ix=hist.t.map((t,j)=>t>=a&&t<=now&&hist.p[j]!=null?j:-1).filter(j=>j>=0);if(ix.length<2){press.innerHTML='';return}
+  const ps=ix.map(j=>hist.p[j]),mn=Math.min(...ps),mx=Math.max(...ps),lo=mn-2,hi=mx+2;
+  const x=t=>8+(t-a)/(now-a)*(W-16),y=v=>H-20-(v-lo)/(hi-lo)*(H-34);
+  const step=Math.max(1,Math.floor(ix.length/Math.max(60,W)));const pts=ix.filter((_,k)=>k%step===0);
+  const d=pts.map((j,k)=>(k?'L':'M')+x(hist.t[j]).toFixed(1)+' '+y(hist.p[j]).toFixed(1)).join(' ');
+  const nT=prRange===7?7:prRange===30?5:6;let ticks='';for(let k=0;k<=nT;k++){const t=a+(now-a)*k/nT,xx=x(t);ticks+=`<line x1="${xx}" x2="${xx}" y1="10" y2="${H-20}" stroke="#22313A"/><text x="${Math.min(W-20,Math.max(16,xx))}" y="${H-4}" text-anchor="middle" fill="#8FA3A8" font-size="11" font-family="Inter">${new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}</text>`}
+  const cs=catches.filter(c=>c.wx&&c.ts>=a&&c.ts<=now&&(!curLL||c.la==null||dist(c.la,c.lo,curLL.la,curLL.lo)<50000));
+  const dots=cs.map(c=>`<circle cx="${x(c.ts).toFixed(1)}" cy="${y(c.wx.p).toFixed(1)}" r="5" fill="${col(c.k)}" stroke="#0B1215" stroke-width="2"><title>${F[c.k].n} ${c.l?c.l+' cm':''} · ${Math.round(c.wx.p)} hPa</title></circle>`).join('');
+  const yl=v=>`<text x="12" y="${y(v)-4}" text-anchor="start" fill="#8FA3A8" font-size="11" font-family="Inter">${Math.round(v)}</text><line x1="8" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#22313A" stroke-dasharray="2 4"/>`;
+  press.innerHTML=ticks+yl(mx)+yl(mn)+`<path d="${d}" fill="none" stroke="#3FB8FF" stroke-width="${prRange>30?1.6:2.2}" stroke-linejoin="round"/>`+dots;
+  const avg=ps.reduce((s,v)=>s+v,0)/ps.length;
+  $('#prInfo').textContent=`Letzte ${prRange} Tage: Ø ${Math.round(avg)} hPa · tiefster ${Math.round(mn)} · höchster ${Math.round(mx)} hPa`+(cs.length?` · Punkte = ${cs.length} deiner Fänge`:'')}
 const press=$('#press');
-const drawP=()=>{const w=wxNow,W=press.clientWidth,H=press.clientHeight;if(!w||!W)return;const now=Date.now(),a=now-864e5,b=now+2*864e5;
+const drawP=()=>{if(prRange)return drawHist();$('#prInfo').textContent='−24 h bis +48 h · gestrichelt = jetzt';const w=wxNow,W=press.clientWidth,H=press.clientHeight;if(!w||!W)return;const now=Date.now(),a=now-864e5,b=now+2*864e5;
   const ix=w.t.map((t,j)=>t>=a&&t<=b?j:-1).filter(j=>j>=0);if(ix.length<2)return;const ps=ix.map(j=>w.p[j]),mn=Math.min(...ps)-1,mx=Math.max(...ps)+1;
   const x=t=>8+(t-a)/(b-a)*(W-16),y=v=>H-18-(v-mn)/(mx-mn)*(H-36);
   const d=ix.map((j,k)=>(k?'L':'M')+x(w.t[j]).toFixed(1)+' '+y(w.p[j]).toFixed(1)).join(' '),nx=x(now),pn=w.p[WX.idx(w,now)];
