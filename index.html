@@ -104,6 +104,12 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .rec .v{margin-left:auto;text-align:right;font:700 20px "Space Grotesk";white-space:nowrap}.rec .v small{display:block;font:400 12px Inter;color:var(--mu)}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kp .stat .num{font-size:22px}.kp .stat em{font-style:normal;font-size:12px}
+.ins{margin:0;padding:0;list-style:none}.ins li{position:relative;padding:8px 0 8px 22px;border-bottom:1px solid var(--ln);font-size:15px;line-height:1.45}.ins li:last-child{border:0}
+.ins li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--ac)}.ins li.neg::before{background:var(--or)}
+.combo{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--sf2);font-size:14px}
+.dimc{flex-wrap:wrap;overflow:visible;padding-bottom:10px}.dimc .chip{min-height:36px;font-size:13px}
+.arow{padding:8px 0;border-bottom:1px solid var(--ln)}.arow:last-of-type{border:0}.arow .at{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.arow b{font-size:15px}.arow span{font-size:12px;color:var(--mu)}
+.arow .tr{height:10px;border-radius:5px;background:var(--sf2);overflow:hidden;margin-top:6px}.arow .tr i{display:block;height:100%;background:var(--ac);border-radius:5px}
 .up{color:var(--ac)}.dn{color:var(--or)}
 .emptyc{text-align:center;padding:34px 16px}.emptyc b{display:block;font:600 20px "Space Grotesk";margin:10px 0 4px}.emptyc p{margin:0;color:var(--mu);font-size:14px}
 .catch .len{margin-left:auto;text-align:right;font:700 22px/1 "Space Grotesk";white-space:nowrap}
@@ -591,6 +597,78 @@ function renderHours(){const ms=yearSessions().reduce((a,s)=>a+(s.e-s.s),0);cons
   $('#stH').innerHTML=(h<10?h.toLocaleString('de-DE',{maximumFractionDigits:1}):Math.round(h))+'<small style="font-size:14px"> h</small>'}
 
 const bars=(rows,colr)=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="brow"><span class="nm">${r.n}</span><div class="tr"><i style="width:${(r.v/mx*100).toFixed(1)}%;background:${r.c||colr}"></i></div><span class="v">${r.t??r.v}</span></div>`).join('')};
+// ---------- Auswertung: Bedingungen beim Fang & Ableitungen ----------
+const DIMS={
+ moon:{n:'Mondphase',b:['Neumond','zunehmend','Vollmond','abnehmend']},
+ tod:{n:'Tageszeit',b:['Morgendämmerung','Tag','Abenddämmerung','Nacht']},
+ trend:{n:'Luftdruck-Trend',b:['fallend','stabil','steigend'],wx:1},
+ plvl:{n:'Luftdruck',b:['unter 1005 hPa','1005–1015 hPa','1015–1025 hPa','über 1025 hPa'],wx:1},
+ cloud:{n:'Bewölkung',b:['klar','wechselnd','bedeckt'],wx:1},
+ wind:{n:'Wind',b:['kaum Wind','leicht','mäßig','stark'],wx:1},
+ temp:{n:'Lufttemperatur',b:['unter 5 °C','5–12 °C','12–20 °C','über 20 °C'],wx:1},
+ rain:{n:'Niederschlag',b:['trocken','Regen'],wx:1},
+ bite:{n:'Beißindex',b:['Schlecht','Mäßig','Gut','Top']}
+};
+const moonG=t=>{const p=AS.illum(t).phase;return p<.0625||p>=.9375?'Neumond':p<.4375?'zunehmend':p<.5625?'Vollmond':'abnehmend'};
+const evDay={};
+function todOf(t,la,lo){const d=new Date(t);d.setHours(0,0,0,0);const k=d.getTime()+':'+la.toFixed(1)+','+lo.toFixed(1);
+  const ev=evDay[k]||(evDay[k]=AS.events(d.getTime()-36e5,d.getTime()+25*36e5,la,lo).filter(e=>e.k==='sunrise'||e.k==='sunset'));
+  const r=ev.find(e=>e.k==='sunrise'),s=ev.find(e=>e.k==='sunset');if(!r||!s){const h=d.getHours();return h>=7&&h<17?'Tag':'Nacht'}
+  if(Math.abs(t-r.t)<=36e5)return'Morgendämmerung';if(Math.abs(t-s.t)<=36e5)return'Abenddämmerung';return t>r.t&&t<s.t?'Tag':'Nacht'}
+const homeLL=()=>me||(spots[0]?{la:spots[0].la,lo:spots[0].lo}:{la:50,lo:10});
+function condWx(w){if(!w)return{};return{trend:w.trend,plvl:w.p<1005?DIMS.plvl.b[0]:w.p<1015?DIMS.plvl.b[1]:w.p<1025?DIMS.plvl.b[2]:DIMS.plvl.b[3],
+  cloud:w.cl<30?'klar':w.cl<=70?'wechselnd':'bedeckt',wind:w.ws<5?'kaum Wind':w.ws<=20?'leicht':w.ws<=35?'mäßig':'stark',
+  temp:w.temp<5?DIMS.temp.b[0]:w.temp<12?DIMS.temp.b[1]:w.temp<20?DIMS.temp.b[2]:DIMS.temp.b[3],rain:w.pr>0.1?'Regen':'trocken'}}
+const biteG=v=>v==null?null:v>=80?'Top':v>=60?'Gut':v>=40?'Mäßig':'Schlecht';
+function condOf(c){const ll=c.la!=null?{la:c.la,lo:c.lo}:homeLL();return Object.assign({moon:moonG(c.ts),tod:todOf(c.ts,ll.la,ll.lo),bite:biteG(c.bi)},condWx(c.wx))}
+// Stunden am Wasser mit Bedingungen (Grundlage für "Fänge pro Stunde")
+async function enrichSession(s){if(s.h&&s.wxDone)return;const ll=s.la!=null?{la:s.la,lo:s.lo}:homeLL();s.la=ll.la;s.lo=ll.lo;
+  const hrs=[];for(let t=Math.floor(s.s/36e5)*36e5+18e5;t<s.e;t+=36e5)if(t>s.s)hrs.push(t);if(!hrs.length)hrs.push((s.s+s.e)/2);
+  const frac=Math.min(1,(s.e-s.s)/36e5/hrs.length);let w=null;
+  const past=Math.ceil((Date.now()-s.s)/864e5)+1;if(past<=92)w=await getWx(ll.la,ll.lo,{past:Math.max(2,past)}).catch(()=>null);
+  s.h=hrs.map(t=>{const o={t,f:frac,moon:moonG(t),tod:todOf(t,ll.la,ll.lo)};if(w&&t>=w.t[0]&&t<=w.t[w.t.length-1]){const i=WX.idx(w,t),tr=WX.trend(w,i);
+    Object.assign(o,condWx({trend:tr.k,p:w.p[i],cl:w.cl[i],ws:w.ws[i],temp:w.temp[i],pr:w.pr[i]}));o.bite=biteG(WX.bite(w,i,evFor(w,ll.la,ll.lo)).v)}return o});
+  s.wxDone=!!w||past>92;mSet('sessions',sessions)}
+async function enrichSessions(){for(const s of sessions)if(!s.wxDone)await enrichSession(s).catch(()=>{})}
+let anaDim='trend';
+function analysis(L,S){
+  const C=L.map(c=>({c,k:condOf(c)})),inSess=c=>S.some(s=>c.ts>=s.s&&c.ts<=s.e);
+  const H=S.flatMap(s=>s.h||[]),hTot=H.reduce((a,h)=>a+h.f,0);
+  const rows=dim=>{const B=DIMS[dim].b;const known=C.filter(x=>x.k[dim]);
+    return B.map(b=>{const n=known.filter(x=>x.k[dim]===b).length,hh=H.filter(h=>h[dim]===b).reduce((a,h)=>a+h.f,0),ns=known.filter(x=>x.k[dim]===b&&inSess(x.c)).length;
+      return{b,n,share:known.length?n/known.length:0,h:hh,rate:hh>=1?ns/hh:null}}).concat([]).map(r=>Object.assign(r,{known:known.length}))};
+  // Erkenntnisse
+  const ins=[];const base=hTot>0?C.filter(x=>inSess(x.c)).length/hTot:null;
+  Object.keys(DIMS).forEach(d=>{const R=rows(d),known=R[0]?R[0].known:0;if(known<6)return;
+    if(base&&hTot>=8){R.filter(r=>r.rate!=null&&r.h>=2&&r.n>=3).forEach(r=>{const lift=r.rate/base;if(lift>=1.4)ins.push({s:lift*Math.sqrt(r.n),t:`<b>${DIMS[d].n}: ${esc(r.b)}</b> – du fängst ${lift.toLocaleString('de-DE',{maximumFractionDigits:1})}× so viel pro Stunde wie im Schnitt (${r.rate.toLocaleString('de-DE',{maximumFractionDigits:2})} statt ${base.toLocaleString('de-DE',{maximumFractionDigits:2})} Fische/h, ${r.n} Fänge, ${Math.round(r.h)} h).`,d})});
+      R.filter(r=>r.rate!=null&&r.h>=4&&r.rate<base*.5).forEach(r=>ins.push({s:(base/(r.rate||base*.1))*Math.sqrt(r.h)*.5,t:`<b>${DIMS[d].n}: ${esc(r.b)}</b> läuft bei dir schlecht – ${r.n} Fänge in ${Math.round(r.h)} Stunden.`,d,neg:1}))}
+    else{const exp=d==='moon'?[.125,.375,.125,.375]:null;R.forEach((r,i)=>{if(r.n<3)return;
+      if(exp){const lift=r.share/exp[i];if(lift>=1.5)ins.push({s:lift*Math.sqrt(r.n),t:`<b>${esc(r.b)}</b>: ${Math.round(r.share*100)} % deiner Fänge, obwohl diese Mondphase nur ~${Math.round(exp[i]*100)} % der Zeit ausmacht.`,d})}
+      else if(r.share>=.5&&R.length>=3)ins.push({s:r.share*Math.sqrt(r.n),t:`<b>${DIMS[d].n}: ${esc(r.b)}</b> – ${Math.round(r.share*100)} % deiner Fänge (${r.n} von ${known}).`,d})})}});
+  // beste Kombination zweier Bedingungen
+  const pairs=[['trend','tod'],['trend','cloud'],['tod','moon'],['cloud','tod'],['trend','moon']];let best=null;
+  pairs.forEach(([a,b])=>{const m={};C.forEach(x=>{if(x.k[a]&&x.k[b]){const key=x.k[a]+' + '+x.k[b];m[key]=(m[key]||0)+1}});Object.entries(m).forEach(([k,v])=>{if(v>=3&&(!best||v>best.v))best={k,v,a,b}})});
+  // Köder je Bedingung
+  const uniq=ins.sort((a,b)=>b.s-a.s).filter((x,i,arr)=>arr.findIndex(y=>y.d===x.d)===i),pos=uniq.filter(x=>!x.neg),neg=uniq.filter(x=>x.neg).slice(0,2);
+  return{rows,ins:pos.slice(0,5-Math.min(neg.length,Math.max(1,5-pos.length))).concat(neg).slice(0,5),best,hTot,base,C}}
+function anaHtml(L,S){const A=analysis(L,S),n=L.length;let h='';
+  h+=`<div class="sbox"><h3>Erkenntnisse <span>${n} Fänge${A.hTot>=1?' · '+Math.round(A.hTot)+' h am Wasser':''}</span></h3>`;
+  if(n<6)h+=`<p class="muted" style="margin:0">Ab 6 Fängen leitet Catchie hier Muster ab – z. B. bei welchem Luftdruck, welcher Mondphase oder Tageszeit du am besten fängst.</p>`;
+  else{h+=A.ins.length?`<ul class="ins">${A.ins.map(x=>`<li class="${x.neg?'neg':''}">${x.t}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Noch kein deutliches Muster – deine Fänge verteilen sich gleichmäßig.</p>';
+    if(A.best)h+=`<p class="combo">Deine häufigste Kombination: <b>${esc(A.best.k)}</b> (${A.best.v} Fänge)</p>`;
+    h+=`<p class="sample" style="margin:10px 0 0">${A.hTot>=8?'Verglichen wird mit deinen Stunden am Wasser – so zählt, wie gut es wirklich lief, nicht nur wie oft du bei welchem Wetter angelst.':'Tipp: Starte am Wasser „Ich bin am Wasser“. Ab 8 erfassten Stunden vergleicht Catchie Fänge pro Stunde je Bedingung – das ist deutlich aussagekräftiger.'}${n<20?' Noch wenig Daten: Muster können Zufall sein.':''}</p>`}
+  h+='</div>';
+  // Explorer
+  const R=A.rows(anaDim),known=R[0]?R[0].known:0,useRate=A.hTot>=8;
+  const lures=b=>{const m={};A.C.filter(x=>x.k[anaDim]===b).forEach(x=>x.c.lures.forEach(l=>m[l]=(m[l]||0)+1));const t=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return t?esc(t[0]):''};
+  const mx=Math.max(1e-9,...R.map(r=>useRate?(r.rate||0):r.n));
+  h+=`<div class="sbox"><h3>Bedingungen beim Fang</h3><div class="chips dimc">${Object.entries(DIMS).map(([k,d])=>`<button class="chip${k===anaDim?' on':''}" data-dim="${k}">${d.n}</button>`).join('')}</div>`;
+  if(!known)h+=`<p class="muted" style="margin:0">${DIMS[anaDim].wx?'Noch keine Fänge mit Wetterdaten in dieser Auswahl.':'Keine Daten.'}</p>`;
+  else h+=R.map(r=>{const v=useRate?(r.rate||0):r.n,lu=lures(r.b);return`<div class="arow"><div class="at"><b>${esc(r.b)}</b><span>${r.n} Fänge · ${Math.round(r.share*100)} %${useRate&&r.h>=1?' · '+Math.round(r.h)+' h · '+(r.rate||0).toLocaleString('de-DE',{maximumFractionDigits:2})+'/h':''}${lu?' · meist '+lu:''}</span></div><div class="tr"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div></div>`}).join('')+
+   `<p class="sample" style="margin:8px 0 0">${useRate?'Balken = Fänge pro Stunde am Wasser.':'Balken = Anzahl Fänge.'}${known<L.length?' '+(L.length-known)+' Fänge ohne Daten für diese Bedingung.':''}</p>`;
+  return h+'</div>'}
+$('#statsView').addEventListener('click',e=>{const b=e.target.closest('[data-dim]');if(b){anaDim=b.dataset.dim;renderList()}});
+
 function renderStats(L,Y){
   const who=filter==='alle'?'Fänge':F[filter].n+'-Fänge', prev=inYear(year-1).filter(c=>filter==='alle'||c.k===filter).length;
   if(!L.length){$('#statsView').innerHTML=`<div class="card emptyc"><b>Keine ${who} in ${year}</b><p>Sobald du Fänge einträgst, erscheint hier deine Statistik.</p></div>`;return}
@@ -608,6 +686,7 @@ function renderStats(L,Y){
    <div class="stat"><div class="num">${hrs<10?hrs.toLocaleString('de-DE',{maximumFractionDigits:1}):Math.round(hrs)} h</div><span>am Wasser</span></div>
    <div class="stat"><div class="num">${hrs>=.5?(Y.filter(c=>filter==='alle'||c.k===filter).filter(c=>S.some(s=>c.ts>=s.s&&c.ts<=s.e)).length/hrs).toLocaleString('de-DE',{maximumFractionDigits:1}):'–'}</div><span>Fänge pro Stunde</span></div>
   </div></div>`;
+  h+=anaHtml(L,S);
   // Fischarten (nur bei "Alle")
   if(filter==='alle'){const r=Object.keys(F).map(k=>({n:F[k].n,v:Y.filter(c=>c.k===k).length,c:col(k)})).filter(r=>r.v).sort((a,b)=>b.v-a.v);
     h+=`<div class="sbox"><h3>Fänge nach Fischart</h3>${bars(r)}</div>`}
@@ -623,16 +702,8 @@ function renderStats(L,Y){
   // Monate
   const mc=Array(12).fill(0);L.forEach(c=>mc[new Date(c.ts).getMonth()]++);const mm=Math.max(1,...mc);const ML='JFMAMJJASOND';
   h+=`<div class="sbox"><h3>Fänge pro Monat</h3><div class="months">${mc.map((v,i)=>`<div title="${v} Fänge"><i class="${v?'':'z'}" style="height:${v?Math.max(6,v/mm*80):2}px"></i>${ML[i]}</div>`).join('')}</div></div>`;
-  // Tageszeit
-  const tz=[['Früh (4–9 Uhr)',4,9],['Vormittag (9–13)',9,13],['Nachmittag (13–17)',13,17],['Abend (17–21)',17,21],['Nacht (21–4)',21,28]];
-  const tr=tz.map(([n,a,b])=>({n,v:L.filter(c=>{let hh=new Date(c.ts).getHours();if(hh<4)hh+=24;return hh>=a&&hh<b}).length}));
-  h+=`<div class="sbox"><h3>Beste Tageszeit</h3>${bars(tr,col('bl'))}</div>`;
-  const wl=L.filter(c=>c.wx);
-  if(wl.length){const tr=['fallend','stabil','steigend'].map(k=>({n:'Luftdruck '+k,v:wl.filter(c=>c.wx.trend===k).length,c:k==='fallend'?col('or'):k==='steigend'?col('bl'):col('mu')}));
-    h+=`<div class="sbox"><h3>Fänge nach Luftdruck-Trend <span>${wl.length} mit Wetterdaten</span></h3>${bars(tr)}</div>`}
   const sp={};L.forEach(c=>{if(c.spot)sp[c.spot]=(sp[c.spot]||0)+1});const spr=Object.entries(sp).map(([id,v])=>({n:esc((spots.find(s=>s.id===id)||{n:'gelöschter Platz'}).n),v})).sort((a,b)=>b.v-a.v).slice(0,5);
   if(spr.length)h+=`<div class="sbox"><h3>Top-Plätze</h3>${bars(spr,col('ac'))}</div>`;
-  if(!wl.length)h+=`<p class="sample">Auswertungen nach Luftdruck erscheinen, sobald Fänge mit Wetterdaten gespeichert sind.</p>`;
   $('#statsView').innerHTML=h;
 }
 $('#filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderFilter();renderList()});
@@ -646,7 +717,7 @@ function sessUI(){const b=$('#sessBtn');clearInterval(tick);
   else{b.classList.remove('live');$('#sessT').textContent='Ich bin am Wasser';$('#sessS').textContent='Angeltag starten – zählt auch ohne Fang';$('#sessTime').textContent=''}}
 $('#sessBtn').addEventListener('click',()=>{
   if(!live){live=Date.now();mSet('live',live);toast('Angeltag gestartet – Petri Heil!')}
-  else{sessions.push({s:live,e:Date.now()});live=null;mSet('sessions',sessions);mSet('live',null);toast('Feierabend – Angeltag gespeichert')}
+  else{const ss={s:live,e:Date.now()};if(me&&Date.now()-me.t<3*36e5){ss.la=me.la;ss.lo=me.lo}sessions.push(ss);live=null;mSet('sessions',sessions);enrichSession(ss).catch(()=>{});mSet('live',null);toast('Feierabend – Angeltag gespeichert')}
   sessUI();renderHours()});
 
 // ---------- Sonne & Mond (Formeln nach SunCalc, Abtastung alle 10 Minuten) ----------
@@ -1370,7 +1441,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|
   try{catches=((await dbAll())||[]).sort((a,b)=>b.ts-a.ts);lures=(await mGet('lures'))||lures;lastLen=(await mGet('lastLen'))||{};spots=(await mGet('spots'))||[];me=(await mGet('me'))||null;GM.best=(await mGet('scores'))||{};settings=Object.assign(settings,(await mGet('settings'))||{});applyTheme();sessions=(await mGet('sessions'))||[];live=(await mGet('live'))||null}catch(_){}
   sessUI();renderFilter();renderList();renderSpots();
   if(location.hash==='#prognose'||location.hash==='#plaetze')show();
-  retryPending();syncAll();
+  retryPending();syncAll();enrichSessions().then(()=>{if(mode==='stats')renderList()});
 })();
 }
 </script>
