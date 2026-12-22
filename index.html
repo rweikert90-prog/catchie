@@ -76,7 +76,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .stat{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px}
 .stat .num{font-size:26px;font-weight:700;line-height:1}.stat span{font-size:12px;color:var(--mu)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
-.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-size:14px;display:flex;align-items:center;gap:6px}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-size:14px;display:flex;align-items:center;gap:6px}
 .chip.on{background:var(--ac);color:#0B1215;border-color:var(--ac);font-weight:600}
 .day{font-size:13px;color:var(--mu);margin:16px 0 8px}
 .catch{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:10px}
@@ -85,8 +85,8 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .catch .ico .badge{position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--sf)}
 .catch .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
-.yr{display:flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:3px}
-.yr button{width:40px;height:40px;border-radius:9px;font-size:22px;color:var(--tx)}.yr button:disabled{color:var(--ln);cursor:default}
+.yr{display:flex;align-items:center;gap:0;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.yr button{width:44px;height:44px;border-radius:9px;font-size:22px;color:var(--tx)}.yr button:disabled{color:var(--ln);cursor:default}
 .yr b{font-size:17px;min-width:48px;text-align:center}
 .sbox{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px}
 .sbox h3{margin:0 0 12px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}.sbox h3 span{font:400 13px Inter;color:var(--mu)}
@@ -107,7 +107,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .ins{margin:0;padding:0;list-style:none}.ins li{position:relative;padding:8px 0 8px 22px;border-bottom:1px solid var(--ln);font-size:15px;line-height:1.45}.ins li:last-child{border:0}
 .ins li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--ac)}.ins li.neg::before{background:var(--or)}
 .combo{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--sf2);font-size:14px}
-.dimc{flex-wrap:wrap;overflow:visible;padding-bottom:10px}.dimc .chip{min-height:36px;font-size:13px}
+.dimc{flex-wrap:wrap;overflow:visible;padding-bottom:10px}.dimc .chip{min-height:44px;font-size:13px}
 .arow{padding:8px 0;border-bottom:1px solid var(--ln)}.arow:last-of-type{border:0}.arow .at{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.arow b{font-size:15px}.arow span{font-size:12px;color:var(--mu)}
 .arow .tr{height:10px;border-radius:5px;background:var(--sf2);overflow:hidden;margin-top:6px}.arow .tr i{display:block;height:100%;background:var(--ac);border-radius:5px}
 .up{color:var(--ac)}.dn{color:var(--or)}
@@ -139,7 +139,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 <style>
 .locs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .note2{display:none;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.35);color:#FFC59E;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}.note2.on{display:block}:root[data-ui=light] .note2{color:#8A3A00}
-.note2 button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--or);color:#1A0E05;font-weight:600}
+.note2 button{margin-top:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--or);color:#1A0E05;font-weight:600}
 .gauge{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 .ring{position:relative;width:150px;height:150px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -243,11 +243,11 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .fbtn.sec{background:var(--sf2);color:var(--tx);border:1px solid var(--ln);font-weight:600}
 .fbtn:disabled{opacity:.5}
 .me{display:flex;align-items:center;gap:12px}.me .av{width:48px;height:48px;border-radius:50%;background:var(--ac);color:#0B1215;display:grid;place-items:center;font:700 20px "Space Grotesk";flex:none}
-.me b{display:block;font-size:17px}.me span{font-size:13px;color:var(--mu)}.me button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px;color:var(--mu)}
+.me b{display:block;font-size:17px}.me span{font-size:13px;color:var(--mu)}.me button{margin-left:auto;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px;color:var(--mu)}
 .frow{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--ln)}.frow:last-child{border:0}
 .frow .av{width:38px;height:38px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font:700 15px "Space Grotesk";flex:none}
 .frow b{display:block;font-size:15px}.frow span{font-size:12px;color:var(--mu)}
-.frow .acts{margin-left:auto;display:flex;gap:6px}.frow .acts button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px}
+.frow .acts{margin-left:auto;display:flex;gap:6px}.frow .acts button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px}
 .frow .acts .y{background:var(--ac);color:#0B1215;border-color:var(--ac);font-weight:600}
 .addf{display:flex;gap:8px}.addf .fin{margin:0}.addf button{flex:none;min-height:50px;padding:0 16px;border-radius:12px;background:var(--ac);color:#0B1215;font-weight:700}
 .post{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-bottom:12px}
@@ -255,7 +255,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .post .pb{padding:12px 14px}.post .ph2{display:flex;align-items:center;gap:10px;margin-bottom:6px}.post .ph2 b{font-size:15px}.post .ph2 span{font-size:12px;color:var(--mu);margin-left:auto}
 .post .pf{display:flex;align-items:center;gap:12px}.post .pf .ico svg{width:60px;height:30px}.post .pf .l{margin-left:auto;font:700 24px "Space Grotesk"}
 .post .pm{font-size:13px;color:var(--mu);margin-top:4px}
-.petri{margin-top:10px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);font-size:14px}.petri.on{border-color:var(--ac);color:var(--ac);font-weight:600}
+.petri{margin-top:10px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);font-size:14px}.petri.on{border-color:var(--ac);color:var(--ac);font-weight:600}
 </style>
 <section class="view" id="v-freunde">
   <h2>Freunde</h2><p class="sub">Sehen, was deine Leute fangen – deine Spots bleiben privat</p>
@@ -310,12 +310,12 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .wwrap{position:relative}.wwrap::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);border-radius:6px;pointer-events:none;opacity:.6}
 .wwrap .u{position:absolute;right:8px;top:89px;font-size:13px;color:var(--mu);pointer-events:none}
 .mini{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.mini button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);font-size:14px;color:var(--mu)}
+.mini button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);font-size:14px;color:var(--mu)}
 .mini button.on{border-color:var(--ac);color:var(--ac)}
 .wgt{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.wgt.on{display:grid}
 .wgt .wwrap{background:var(--sf2);border-radius:14px}
 .lures{display:flex;flex-wrap:wrap;gap:8px}
-.lure{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf2);font-size:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lure{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf2);font-size:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .lure.on{background:var(--ac);border-color:var(--ac);color:#0B1215;font-weight:600}
 .lure.own{border-style:dashed}.lure.on.own{border-style:solid}
 .lure.addl{color:var(--ac);border-color:rgba(198,255,61,.4)}
@@ -327,6 +327,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .photos{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .photos .ph1{position:relative;flex:none;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--sf2)}
 .photos img{width:100%;height:100%;object-fit:cover}
+.photos .x::after{content:"";position:absolute;inset:-4px -4px -12px -12px}
 .photos .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1}
 .photos label{flex:none;width:84px;height:84px;border-radius:12px;border:1px dashed var(--ln);display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mu);cursor:pointer}
 .photos label svg{display:block;margin:0 auto 4px}
@@ -335,12 +336,12 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .more summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mu)}.more[open] summary::after{content:"–"}
 .row{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:10px}
 .seg{display:flex;background:var(--sf2);border-radius:12px;padding:3px}
-.seg button{min-height:40px;padding:0 14px;border-radius:9px;font-size:14px;color:var(--mu)}
+.seg button{min-height:44px;padding:0 14px;border-radius:9px;font-size:14px;color:var(--mu)}
 .seg button.on{background:var(--ln);color:var(--tx)}
 .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .mic{width:52px;height:52px;border-radius:50%;flex:none;background:var(--sf2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--ac)}
 .mic.rec{background:var(--or);color:#1A0E05;border-color:var(--or);animation:pulse 1.2s infinite}
-.when{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:38px;padding:0 12px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);font-size:14px;color:var(--tx)}
+.when{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);font-size:14px;color:var(--tx)}
 .when small{color:var(--mu);margin-left:4px}.when.set{border-color:var(--ac)}
 .tbox{grid-template-columns:2fr 1fr 1fr}.tbox .wheel div{font-size:18px}.tbox .wheel div.sel{font-size:20px}
 #subList{margin:-4px 0 4px}
@@ -456,7 +457,7 @@ h2{font-size:28px;line-height:1.05;margin:4px 0 4px}
 .gov .go{width:100%;min-height:56px;border-radius:16px;background:var(--ac);color:#0B1215;font-weight:700;font-size:17px;margin-top:14px}
 .gov .alt{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--ln);margin-top:8px;color:var(--mu)}
 .gov .pick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.gov .pick button{min-height:42px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);font-size:14px}
+.gov .pick button{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);font-size:14px}
 .gov .pick button.on{background:var(--ac);color:#0B1215;border-color:var(--ac);font-weight:600}
 .gov .pick button:disabled{opacity:.4}
 .ghub button{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;border-bottom:1px solid var(--ln);text-align:left}
@@ -1115,6 +1116,7 @@ const REG={
    note:'Zusätzlich gilt vom 1. April bis zum letzten Samstag im Mai ein Verbot für Kunstköder und toten Köderfisch; mit dem VISpas gelten außerdem die Regeln des jeweiligen Gewässers (VISplanner).'}
 };
 const STATE2REG={'Baden-Württemberg':'bw','Bayern':'by','Berlin':'be','Brandenburg':'bb','Bremen':'hb','Freie Hansestadt Bremen':'hb','Hamburg':'hh','Hessen':'he','Mecklenburg-Vorpommern':'mv','Niedersachsen':'ni','Nordrhein-Westfalen':'nw','Rheinland-Pfalz':'rp','Saarland':'sl','Sachsen':'sn','Sachsen-Anhalt':'st','Schleswig-Holstein':'sh','Thüringen':'th'};
+const ISO2REG=c=>{const k=String(c||'').replace(/^DE-/,'').toLowerCase();return k!=='nl'&&REG[k]?k:null};
 const lastSatMay=y=>{const d=new Date(y,4,31);while(d.getDay()!==6)d.setDate(d.getDate()-1);return d};
 const dmy=(s,y)=>{if(s==='lsm')return lastSatMay(y);const[d,m]=s.split('.').map(Number);return new Date(y,m-1,d)};
 const fmtD=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.';
@@ -1128,9 +1130,10 @@ let settings={theme:'auto',pass:'none',region:'auto'},regAuto=null;
 async function detectRegion(){if(settings.region!=='auto')return settings.region;
   const p=me||await getPos(8000);if(!p)return(await mGet('lastRegion'))||null;
   const key='geo:'+p.la.toFixed(2)+','+p.lo.toFixed(2);let g=await mGet(key).catch(()=>null);
-  if(!g){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.la}&lon=${p.lo}&zoom=5&accept-language=de`);const j=await r.json();g={cc:(j.address&&j.address.country_code)||'',st:(j.address&&j.address.state)||''};mSet(key,g)}catch(_){}}
-  let code=null;if(g){if(g.cc==='nl')code='nl';else if(g.cc==='de')code=STATE2REG[g.st]||null}
-  if(code)mSet('lastRegion',code);return code||(await mGet('lastRegion'))||null}
+  // Berlin und Hamburg liefern kein Bundesland, deshalb zählt zuerst das Länderkürzel (z. B. DE-BE)
+  if(!g||(g.cc==='de'&&!g.iso)){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.la}&lon=${p.lo}&zoom=5&accept-language=de`);const j=await r.json();g={cc:(j.address&&j.address.country_code)||'',st:(j.address&&j.address.state)||'',iso:(j.address&&j.address['ISO3166-2-lvl4'])||''};mSet(key,g)}catch(_){}}
+  let code=null;if(g){if(g.cc==='nl')code='nl';else if(g.cc==='de')code=ISO2REG(g.iso)||STATE2REG[g.st]||null}
+  if(code)mSet('lastRegion',code);return code||(g&&g.cc?null:(await mGet('lastRegion'))||null)}
 const regOpts=(sel,withAuto)=>(withAuto?`<option value="auto"${sel==='auto'?' selected':''}>Automatisch per GPS</option>`:'')+Object.entries(REG).map(([k,r])=>`<option value="${k}"${sel===k?' selected':''}>${r.n}</option>`).join('');
 async function openReg(){openS('#regSheet');$('#regSub').textContent='Region wird ermittelt …';const code=await detectRegion();regAuto=code;renderReg(code||'by',!code)}
 function renderReg(code,guess){const r=REG[code];$('#regPick').innerHTML=regOpts(code,false);
@@ -1165,6 +1168,7 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
     const cu=new Map(lures.custom.map(c=>[c.id,c]));((d.lures||{}).custom||[]).forEach(c=>cu.set(c.id,c));lures.custom=[...cu.values()];Object.entries((d.lures||{}).use||{}).forEach(([k,v])=>lures.use[k]=Math.max(lures.use[k]||0,v));mSet('lures',lures);
     const ss=new Map(sessions.map(s=>[s.s,s]));(d.sessions||[]).forEach(s=>ss.set(s.s,s));sessions=[...ss.values()];mSet('sessions',sessions);
     Object.entries(d.scores||{}).forEach(([k,v])=>GM.best[k]=Math.max(GM.best[k]||0,v));mSet('scores',GM.best);Object.assign(lastLen,d.lastLen||{});mSet('lastLen',lastLen);
+    const se=d.settings||{};if(['auto','dark','light'].includes(se.theme))settings.theme=se.theme;if($$('#passSeg button').some(b=>b.dataset.v===se.pass))settings.pass=se.pass;if(se.region==='auto'||REG[se.region])settings.region=se.region;mSet('settings',settings);applyTheme();
     closeS();renderFilter();renderList();renderSpots();toast((d.catches||[]).length+' Fänge wiederhergestellt')}catch(_){toast('Das ist keine gültige Catchie-Sicherung')}});
 $('#csvDown').addEventListener('click',()=>{const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const H=['Datum','Uhrzeit','Fischart','Länge cm','Gewicht kg','Köder','Zurückgesetzt','Platz','Breitengrad','Längengrad','Luft °C','Luftdruck hPa','Trend','Wind km/h','Windrichtung','Bewölkung %','Beißindex','Mond','Notiz'];
@@ -1434,7 +1438,7 @@ let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on
 document.addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){toast(b.dataset.soon)}});
 
 renderFilter();renderList();show();
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js')}catch(_){}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js')}catch(_){}
 (async()=>{
   try{DB=await idb()}catch(_){DB=null}
   if(!DB){$('#store').textContent='Speichern ist in dieser Ansicht nicht möglich – Einträge gehen beim Neuladen verloren.';return}

@@ -65,6 +65,9 @@ create policy "profiles_update_own" on public.profiles for update to authenticat
 create policy "friend_read" on public.friendships for select to authenticated using (auth.uid() in (requester, addressee));
 create policy "friend_request" on public.friendships for insert to authenticated with check (requester = auth.uid() and status = 'pending');
 create policy "friend_accept" on public.friendships for update to authenticated using (addressee = auth.uid()) with check (status = 'accepted');
+-- Beim Bestätigen darf nur der Status geändert werden, nie die beteiligten Personen
+revoke update on public.friendships from anon, authenticated;
+grant update (status) on public.friendships to authenticated;
 create policy "friend_delete" on public.friendships for delete to authenticated using (auth.uid() in (requester, addressee));
 
 -- Geteilte Fänge: eigene + die von bestätigten Freunden

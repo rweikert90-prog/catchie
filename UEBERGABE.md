@@ -22,7 +22,7 @@ Diese Datei beschreibt, worum es bei Catchie geht, wie die App gebaut ist und wi
 - **App online:** https://rweikert90-prog.github.io/catchie/
 - **Repository:** `rweikert90-prog/catchie` (öffentlich, Branch `main`). Öffentlich, weil GitHub Pages im kostenlosen Tarif nur für öffentliche Repos geht. Es stehen keine Geheimnisse im Code.
 - **Veröffentlichung:** GitHub Pages, Deploy from branch `main` / root. Nach einem Push nach 1–2 Minuten live.
-- **Service Worker:** Bei **jeder** Änderung die Cache-Version in `sw.js` erhöhen (aktuell `catchie-v5`). Neue Dateien in die `CORE`-Liste aufnehmen.
+- **Service Worker:** Bei **jeder** Änderung die Cache-Version in `sw.js` erhöhen (aktuell `catchie-v6`). Neue Dateien in die `CORE`-Liste aufnehmen.
 - Zeigt das Handy noch die alte Version: App ganz schließen und neu öffnen.
 - **Briefing (Claude Doc):** https://claude.ai/artifact/Hc2KxLgwnkPwDsDPAtHxcx – Produkt-, Technik- und Design-Briefing, Abschnitt „Aktueller Stand“.
 - **Alte Vorschau (Claude-Artefakt):** https://claude.ai/artifact/EFKDQFwJmfjhKBt46qecXJ – **wird nicht mehr gepflegt.** Artefakte dürfen kein GPS, keine Wetterabfragen und keine Kartenbilder laden.
@@ -84,7 +84,7 @@ README.md, .nojekyll
 
 ## 5. Design „Night Session“
 
-- **Dunkel (Standard):** Hintergrund #0B1215 · Flächen #141E22 / #1A262B · Linien #22313A · Text #F2F5F4 · gedämpft #8FA3A8
+- **Dunkel (Markenlook; die App startet auf „Automatisch“ und folgt dem Handy):** Hintergrund #0B1215 · Flächen #141E22 / #1A262B · Linien #22313A · Text #F2F5F4 · gedämpft #8FA3A8
 - **Akzente:** Signal-Limette #C6FF3D (Hauptaktion, gut/offen) · Köder-Orange #FF7A1A (Warnung, fallender Druck, schlecht) · Daten-Blau #3FB8FF (Kurven)
 - **Fischarten:** Hecht #4ADE80 · Zander #FACC15 · Barsch #FB923C · Rapfen #93C5FD · Waller #A78BFA · Sonstiges #94A3B8
 - **Hellmodus** über `:root[data-ui=light]` (eigene Variablen, dunklere Akzente). Umschaltbar in den Einstellungen: Automatisch / Dunkel / Hell.
@@ -117,14 +117,14 @@ README.md, .nojekyll
 - Leaflet-Karte (OSM / Satellit), Pins für Plätze und Fänge. Platz anlegen: „Hier speichern“, „Kartenmitte speichern“ oder lange drücken. Platz-Detail: Fänge, beste Köder, Prognose für diesen Platz, Navigation (Google Maps), VISplanner-Link bei Plätzen in den Niederlanden.
 
 **Schonzeiten und Mindestmaße**
-- Region automatisch per GPS (Nominatim) oder manuell. 16 Bundesländer + Niederlande, je Art Schonzeit, Mindestmaß, Status heute („offen“ / „Schonzeit bis …“). Daten in der Konstante `REG`.
+- Region automatisch per GPS (Nominatim, erkannt am Länderkürzel wie `DE-BE`, weil Berlin und Hamburg kein Bundesland liefern) oder manuell. Außerhalb von Deutschland und den Niederlanden fragt die App nach der Region. 16 Bundesländer + Niederlande, je Art Schonzeit, Mindestmaß, Status heute („offen“ / „Schonzeit bis …“). Daten in der Konstante `REG`.
 - Quellen: Hecht, Zander, Barsch laut heutedirekt.de (Stand der Verordnungen 30.09.2026). Rapfen und Wels laut blinker.de bzw. Landesverordnung, teils „keine Angabe“. Niederlande: Snoek ab 1.3., Snoekbaars/Baars ab 1.4. jeweils bis zum letzten Samstag im Mai.
 
 **Minispiele** (offline, Rekorde lokal)
 - Anschlag! (Reaktion), Drill-Duell (Spannung halten), Zielwurf (Wischen, Wind), Hakenflucht (3 Spuren ausweichen, Zander/Hecht/Waller ab 500/1000/2000 m).
 
 **Einstellungen**
-- Hell/Dunkel, Sicherung herunterladen/wiederherstellen (JSON inkl. Fotos), CSV-Export für Excel, Region, VISpas-Art, Speicherschutz-Status (`navigator.storage.persist`), alles löschen.
+- Hell/Dunkel, Sicherung herunterladen/wiederherstellen (JSON inkl. Fotos und Einstellungen), CSV-Export für Excel, Region, VISpas-Art, Speicherschutz-Status (`navigator.storage.persist`), alles löschen.
 
 **Freunde** (fertig gebaut, **noch nicht verbunden**)
 - Anmeldung per E-Mail-Code (kein Passwort, funktioniert auch in der Homescreen-App), Benutzername, Freunde per @Name anfragen/annehmen, Feed mit Foto, Petri Heil. Geteilt werden nur Fänge mit „Sichtbar für: Freunde“, ohne Standort.
@@ -142,7 +142,7 @@ Solange `SB_URL` und `SB_KEY` in `index.html` leer sind, zeigt der Freunde-Tab �
 5. Project URL und anon/publishable key in `index.html` bei `const SB_URL='', SB_KEY='';` eintragen, `sw.js`-Version erhöhen, pushen.
 6. Mit zwei Konten testen: Anmelden, Profil, Freund anfragen, annehmen, Fang auf „Freunde“ stellen, Feed und Foto prüfen.
 
-Der Supabase-Code ist **ungetestet gegen einen echten Server** (in der bisherigen Umgebung gab es keinen Netzzugang). Beim ersten Verbinden Fehler im Browser-Log prüfen.
+Der Supabase-Code ist **ungetestet gegen einen echten Server** (in der bisherigen Umgebung gab es keinen Netzzugang). Beim ersten Verbinden Fehler im Browser-Log prüfen. Dabei auch prüfen: Wer eine Anfrage erhält, darf nur `status` ändern, nicht `requester` oder `addressee` (Spaltenrecht in `supabase.sql`).
 
 ---
 
@@ -153,13 +153,14 @@ Der Supabase-Code ist **ungetestet gegen einen echten Server** (in der bisherige
 3. **06.12.:** Minispiele, Luftdruck-Historie. Review mit 12 Verbesserungen: Offline-Start, Sicherung, Zeit ändern, 24-h-Prognose, strengerer Beißindex, Hellmodus, Einstellungen, Schonzeiten, Login/Freunde vorbereitet.
 4. **08.12.:** Auswertungssystem (Erkenntnisse, Bedingungen beim Fang, Fänge pro Stunde aus Angeltagen).
 5. **22.12.:** Übergabe an Claude Code.
+6. **22.12.:** Abgleich mit dem Code: Region Berlin/Hamburg, Einstellungen in der Sicherung, Tippflächen mindestens 44 px, Service Worker auch auf `localhost`, Lücke bei Freundschaftsanfragen in `supabase.sql` geschlossen.
 
 ---
 
 ## 9. Bekannte Grenzen & offene Punkte
 
 - **Supabase nicht verbunden** (siehe Abschnitt 7).
-- **Nie mit echten Daten getestet:** Wetter, Karte, Nominatim und Supabase wurden nur mit simulierten Antworten geprüft. Auf dem Handy testen.
+- **Kaum mit echten Daten getestet:** Regionserkennung, Wetter am Fang, Prognose und Karte sind am Mac mit echten Antworten kurz geprüft (22.12.). Supabase noch gar nicht. GPS und Praxisbetrieb auf dem Handy testen.
 - **Spiele und Beißindex** am Handy ausprobieren und Schwierigkeit bzw. Skala nachjustieren.
 - **Schonzeiten:** Rapfen und Wels teils ohne Angabe, Quellen widersprechen sich teilweise. Vor jeder Saison prüfen. In der App steht immer der Hinweis, dass Landesverordnung und Gewässerordnung verbindlich sind.
 - **Daten pro Gerät:** Fangbuch liegt nur im Browser. Handy und PC getrennt, Übertragung über die Sicherungsdatei. iPhone: Safari und Homescreen-App haben getrennte Speicher.
