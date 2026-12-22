@@ -22,7 +22,7 @@ Diese Datei beschreibt, worum es bei Catchie geht, wie die App gebaut ist und wi
 - **App online:** https://rweikert90-prog.github.io/catchie/
 - **Repository:** `rweikert90-prog/catchie` (öffentlich, Branch `main`). Öffentlich, weil GitHub Pages im kostenlosen Tarif nur für öffentliche Repos geht. Es stehen keine Geheimnisse im Code.
 - **Veröffentlichung:** GitHub Pages, Deploy from branch `main` / root. Nach einem Push nach 1–2 Minuten live.
-- **Service Worker:** Bei **jeder** Änderung die Cache-Version in `sw.js` erhöhen (aktuell `catchie-v6`). Neue Dateien in die `CORE`-Liste aufnehmen.
+- **Service Worker:** Bei **jeder** Änderung die Cache-Version in `sw.js` erhöhen (aktuell `catchie-v9`). Neue Dateien in die `CORE`-Liste aufnehmen.
 - Zeigt das Handy noch die alte Version: App ganz schließen und neu öffnen.
 - **Briefing (Claude Doc):** https://claude.ai/artifact/Hc2KxLgwnkPwDsDPAtHxcx – Produkt-, Technik- und Design-Briefing, Abschnitt „Aktueller Stand“.
 - **Alte Vorschau (Claude-Artefakt):** https://claude.ai/artifact/EFKDQFwJmfjhKBt46qecXJ – **wird nicht mehr gepflegt.** Artefakte dürfen kein GPS, keine Wetterabfragen und keine Kartenbilder laden.
@@ -74,7 +74,7 @@ README.md, .nojekyll
 - **Zustand:** `catches`, `lures` ({custom, use}), `lastLen`, `sessions` (Angeltage), `live` (laufender Angeltag), `spots`, `me` (letzte Position), `settings` ({theme, pass, region}), `GM.best` (Spiel-Rekorde).
 - **meta-Schlüssel:** `lures`, `lastLen`, `sessions`, `live`, `spots`, `me`, `scores`, `settings`, `lastRegion`, `lastBackup`, `wx:<lat,lon>` und `hist:<lat,lon>` (Wetter-Cache), `geo:<lat,lon>` (Region-Cache).
 - **Fang-Objekt:** `{id, ts, k (hecht|zander|barsch|rapfen|waller|sonst), sub, l (cm), w (kg), lures[], photos[] (verkleinerte JPEG-Data-URLs, max. 5), rel, vis (private|friends), note, la, lo, spot, wx{temp,p,trend,d,ws,wd,cl,pr}, bi, moon, session, wxPending, syncPending, sharedAt}`.
-- **Navigation per Hash:** `#faenge`, `#prognose`, `#plaetze`, `#freunde`, gesteuert in `show()`. Bottom Sheets über `openS()` / `closeS()`.
+- **Navigation per Hash:** `#faenge`, `#prognose`, `#plaetze`, `#freunde`, gesteuert in `show()`. Bottom Sheets über `openS()` / `closeS()`, Schließen durch den Nutzer über `askClose()`. Offene Sheets und Spiele liegen als Schritt im Browser-Verlauf (`pushLayer()` / `popLayer()`), damit „Zurück“ sie schließt. Seitenwechsel im Code deshalb immer über `go()`.
 - **Fischarten:** Objekt `F` mit SVG-Pfaden (viewBox 80×40) für die Umriss-Icons; `svgFish()`, in Spielen `drawFish()` über Path2D.
 - **Wichtige Funktionen:** `openCatch()` + Save-Handler (Fang erfassen/bearbeiten), `enrich()` (GPS + Wetter + Beißindex an Fang hängen), `renderList()` / `renderStats()` / `anaHtml()` (Fangbuch, Statistik, Auswertung), `renderPrognose()`, `initMap()` / `renderSpots()`, `openReg()` (Schonzeiten), `openSettings()`, `renderFriends()` / `syncCatch()` (Supabase), `GAMES` (Minispiele).
 - **Sonne & Mond:** Objekt `AS` (eigene Formeln nach SunCalc, offline): `AS.events()`, `AS.illum()`, `AS.phaseName()`.
@@ -85,10 +85,11 @@ README.md, .nojekyll
 ## 5. Design „Night Session“
 
 - **Dunkel (Markenlook; die App startet auf „Automatisch“ und folgt dem Handy):** Hintergrund #0B1215 · Flächen #141E22 / #1A262B · Linien #22313A · Text #F2F5F4 · gedämpft #8FA3A8
-- **Akzente:** Signal-Limette #C6FF3D (Hauptaktion, gut/offen) · Köder-Orange #FF7A1A (Warnung, fallender Druck, schlecht) · Daten-Blau #3FB8FF (Kurven)
+- **Akzente:** Signal-Limette #C6FF3D (Hauptaktion, gut/offen) · Köder-Orange #FF7A1A (Warnung, fallender Druck, schlecht) · Daten-Blau #3FB8FF (Kurven, Statistik-Balken)
+- **Beißindex nach Wert:** `--b1` bis `--b4` (Schlecht orange, Mäßig gelb, Gut grün, Top Limette), Zuordnung über `WX.col()`. Die Zahl oder das Wort steht immer dabei.
 - **Fischarten:** Hecht #4ADE80 · Zander #FACC15 · Barsch #FB923C · Rapfen #93C5FD · Waller #A78BFA · Sonstiges #94A3B8
-- **Hellmodus** über `:root[data-ui=light]` (eigene Variablen, dunklere Akzente). Umschaltbar in den Einstellungen: Automatisch / Dunkel / Hell.
-- **Schriften:** Space Grotesk (Überschriften, Zahlen), Inter (Text). Zahlen sind die Helden: groß und fett.
+- **Hellmodus** über `:root[data-ui=light]` (eigene Variablen, dunklere Akzente, weiße Schrift auf Grün über `--on`; Texte mindestens 4,5:1 Kontrast). Minispiele bleiben immer dunkel. Umschaltbar in den Einstellungen: Automatisch / Dunkel / Hell.
+- **Schriften:** Space Grotesk (Überschriften, Zahlen), Inter (Text). Zahlen sind die Helden: groß und fett. Nur diese Größen: 12, 14, 16, 18, 22, 28, 44 px.
 - **Formen:** Karten 16 px Radius, Bottom Sheets statt neuer Seiten, Linien-Icons (keine Emojis), Tippflächen mindestens 44 px.
 - **Menü unten:** Fänge · Prognose · großer „+“-Button · Plätze · Freunde. Profil-Menü oben rechts: Profil & Freunde, Schonzeiten und Mindestmaße, Minispiele, Einstellungen.
 
@@ -97,10 +98,10 @@ README.md, .nojekyll
 ## 6. Was die App heute kann
 
 **Fänge**
-- Schnell-Erfassung: Fisch-Umriss antippen. Größe per Scroll-Rad wie beim Wecker (10–200 cm, startet bei der letzten Länge der Art), optional Gewicht-Räder. Köder-Chips (Mehrfachauswahl, oft genutzte vorne), eigene Köder dauerhaft gespeichert (lange drücken = umbenennen/ausblenden). Bis zu 5 Fotos. „Sonstiges“ mit Kurzliste (Forelle, Döbel, Aal …). Zeitpunkt per Rad änderbar (auch nachträglich). Spracheingabe („Hecht 82 Gummifisch“, falls der Browser sie kann). Unter „Mehr“: zurückgesetzt, Sichtbarkeit, Notiz.
+- Schnell-Erfassung: Fisch-Umriss antippen. Größe per Scroll-Rad wie beim Wecker (10–200 cm, steht auf der letzten Länge der Art, gilt aber erst nach Drehen oder Antippen, sonst „ohne Maß“), optional Gewicht-Räder. Köder-Chips stehen direkt unter den Fischen, vor der Größe (Mehrfachauswahl, die sechs häufigsten zuerst, Rest über „Alle Köder“), eigene Köder dauerhaft gespeichert (lange drücken = umbenennen/ausblenden). Bis zu 5 Fotos. „Sonstiges“ mit Kurzliste (Forelle, Döbel, Aal …). Zeitpunkt per Rad änderbar (auch nachträglich). Spracheingabe („Hecht 82 Gummifisch“, falls der Browser sie kann). Unter „Mehr“: zurückgesetzt, Sichtbarkeit, Notiz. Ein Tipp daneben oder „Zurück“ verwirft Eingaben nur nach Rückfrage. Alle Fenster lassen sich nach unten wegwischen, mit derselben Rückfrage.
 - Automatisch dazu: GPS, Wetter zum Fangzeitpunkt, Luftdruck-Trend (3 h), Beißindex, Mondphase. Offline wird das Wetter später nachgeladen.
 - Fangliste nach Tagen, Filter nach Art, Jahreswechsel. Detailansicht mit Galerie, Wetter, Minikarte (Pin verschiebbar), Bearbeiten, Löschen.
-- „Ich bin am Wasser“: Angeltag mit Uhr. Am Ende lädt die App das Wetter jeder Stunde nach (Grundlage für „Fänge pro Stunde“).
+- „Ich bin am Wasser“: Angeltag mit Uhr. Am Ende lädt die App das Wetter jeder Stunde nach (Grundlage für „Fänge pro Stunde“). Läuft er länger als 12 Stunden, fragt die App nach: Dauer nachtragen, weiterlaufen lassen oder nicht zählen (`askLive()`).
 
 **Statistik & Auswertung** (Umschalter Fangbuch | Statistik, folgt Jahr und Fischart)
 - Überblick: Anzahl inkl. Vorjahresvergleich, Ø-Länge, Anteil zurückgesetzt, Angeltage (davon ohne Fang), Stunden, Fänge pro Stunde.
@@ -110,7 +111,7 @@ README.md, .nojekyll
 
 **Prognose**
 - Beißindex 0–100 für jetzt mit Begründung. Gewichtung: Luftdruck-Trend 30 %, Solunar 25 %, Dämmerung 20 %, Bewölkung 15 %, Wind 10 %. Wörter: Top ≥ 80, Gut ≥ 60, Mäßig ≥ 40, sonst Schlecht.
-- Beste Zeiten heute/morgen über 24 h (Nacht abgedunkelt), Wetter jetzt, Luftdruck-Kurve (48 h Prognose oder Historie 7/30/90 Tage mit Fängen als Punkte), 7-Tage-Übersicht, Sonne und Mond.
+- Beste Zeiten heute/morgen über 24 h (Nacht abgedunkelt; empfohlen werden nur kommende Stunden, ab etwa 16 Uhr zusätzlich das beste Fenster von morgen), Wetter jetzt, Luftdruck-Kurve (48 h Prognose oder Historie 7/30/90 Tage mit Fängen als Punkte), 7-Tage-Übersicht, Sonne und Mond.
 - Ortswahl: Mein Standort oder gespeicherte Plätze. Unter Index 40 erscheint die Karte „Heute zäh? Eine Runde Drill?“.
 
 **Plätze**
@@ -124,6 +125,7 @@ README.md, .nojekyll
 - Anschlag! (Reaktion), Drill-Duell (Spannung halten), Zielwurf (Wischen, Wind), Hakenflucht (3 Spuren ausweichen, Zander/Hecht/Waller ab 500/1000/2000 m).
 
 **Einstellungen**
+- Sicherungs-Erinnerung auf der Fänge-Seite nach 10 neuen Fängen seit der letzten Sicherung („Später“ verschiebt um 10 weitere).
 - Hell/Dunkel, Sicherung herunterladen/wiederherstellen (JSON inkl. Fotos und Einstellungen), CSV-Export für Excel, Region, VISpas-Art, Speicherschutz-Status (`navigator.storage.persist`), alles löschen.
 
 **Freunde** (fertig gebaut, **noch nicht verbunden**)
@@ -138,7 +140,8 @@ Solange `SB_URL` und `SB_KEY` in `index.html` leer sind, zeigt der Freunde-Tab �
 1. Roman legt auf supabase.com ein Projekt `catchie` an (Region Central EU / Frankfurt). Alternativ: Supabase-Connector in claude.ai verbinden, dann kann Claude das Projekt anlegen.
 2. `supabase.sql` im SQL Editor ausführen (Tabellen `profiles`, `friendships`, `shared_catches`, `reactions`, Funktion `are_friends`, Bucket `photos`, alle Zugriffsregeln).
 3. Authentication → URL Configuration: Site URL und Redirect URL `https://rweikert90-prog.github.io/catchie/`.
-4. Authentication → Email Templates → Magic Link: Zeile `Dein Catchie-Code: {{ .Token }}` ergänzen (sonst kommt kein Code).
+4. Authentication → Email Templates: in **„Magic link or OTP“ und „Confirm sign up“** die Zeile `Dein Catchie-Code: {{ .Token }}` ergänzen (neue Nutzer bekommen die zweite Vorlage, sonst kommt kein Code).
+   - **Vorher eigenen Mailversand (SMTP) einrichten, sonst geht dieser Schritt nicht:** Neue Projekte im kostenlosen Tarif können die Vorlagen ohne eigenen Mail-Anbieter nicht ändern. Außerdem schickt Supabase sonst nur an Mitglieder des eigenen Teams und höchstens 2 Mails pro Stunde (Stand 22.12.2026). Im kostenlosen Tarif möglich.
 5. Project URL und anon/publishable key in `index.html` bei `const SB_URL='', SB_KEY='';` eintragen, `sw.js`-Version erhöhen, pushen.
 6. Mit zwei Konten testen: Anmelden, Profil, Freund anfragen, annehmen, Fang auf „Freunde“ stellen, Feed und Foto prüfen.
 
@@ -154,6 +157,9 @@ Der Supabase-Code ist **ungetestet gegen einen echten Server** (in der bisherige
 4. **08.12.:** Auswertungssystem (Erkenntnisse, Bedingungen beim Fang, Fänge pro Stunde aus Angeltagen).
 5. **22.12.:** Übergabe an Claude Code.
 6. **22.12.:** Abgleich mit dem Code: Region Berlin/Hamburg, Einstellungen in der Sicherung, Tippflächen mindestens 44 px, Service Worker auch auf `localhost`, Lücke bei Freundschaftsanfragen in `supabase.sql` geschlossen.
+7. **22.12.:** Design- und Bedienungsprüfung (Hallmark, Impeccable). Paket 1 umgesetzt: keine erfundenen Längen, nur kommende beste Zeiten, Balkenbreite, Zurück-Taste, Rückfrage vor dem Verwerfen, VISplanner-Knopf nur für die Niederlande.
+8. **22.12.:** Paket 2 umgesetzt: Köder über der Größe, Fenster wegwischen, Nachfrage bei vergessenem Angeltag, Sicherungs-Erinnerung.
+9. **22.12.:** Paket 3 (Design) umgesetzt: Beißindex-Farben nach Wert, kompakterer Kopf, ruhigere Statistik (Liste statt Kästen, Bedingung per Auswahlfeld), Hellmodus-Kontrast, sieben Schriftgrößen, alte Vorschau-Texte entfernt. Nebenbei behoben: Kartenknöpfe lagen über Fenstern und Spielen, Luftdruck-Wert zu klein, Fischfarben nach Umschalten hell/dunkel.
 
 ---
 
